@@ -80,3 +80,11 @@
 - 08:08 **v4 live** via tools/switch_live.sh (clean: no refused requests). Duel length settings confirmed in duels
   (+0.175 ±0.153, 160 g, ms 40) but hurt 4p (-0.25 ±0.28), so added DUEL_ONLY_2P (server remembers each game's start count).
   Checked on logged positions with DUEL_W_LEN=500: real duel score changes, 4p-reduced-to-1v1 score unchanged.
+
+## 2026-11-17 08:29
+- Ratings: Standard 47.1, Royale 28.7, Constrictor 19.5, Duels 15.1 (from 11.5). Win rate down to 71% as matchmaking pairs us
+  with stronger snakes; ratings still rising. 11 timeouts on the profile window.
+- v4: 4p games lost three times this hour: one Royale safe-zone starve, two Standard 2nd places where the 1v1 winner was much
+  longer (32 vs 22, 25 vs 17). Late 4p length is now the most common Standard loss. TODO when CPU frees: re-run the 4p check
+  of the duel length settings with more games (60-game result -0.25 ±0.28 was not significant).
+- Eval queue: v3 food confirmed in duels on a third seed (+0.175 ±0.136, 200 g). 4p W_FOOD_DIST=16 +0.125 ±0.226 (1 seed).
