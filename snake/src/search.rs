@@ -204,13 +204,12 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
         ctx
     };
     let duel_p;
-    let p = if p.duel_opp_radius > 0 && st.snakes.iter().filter(|s| s.alive).count() == 2 {
-        let mut q = p.clone();
-        q.opp_radius = p.duel_opp_radius;
-        duel_p = q;
-        &duel_p
-    } else {
-        p
+    let p = match p.for_game(ctx.mode, st.alive_count()) {
+        Some(q) => {
+            duel_p = q;
+            &duel_p
+        }
+        None => p,
     };
     let mut s = Searcher { ctx, p, deadline, nodes: 0, aborted: false };
     let (safe, sk) = st.safe_moves(ctx, 0);

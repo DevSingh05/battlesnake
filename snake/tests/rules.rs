@@ -825,3 +825,19 @@ fn from_api_detects_royale_by_map() {
     let gs: snake::api::GameState = serde_json::from_str(&j2).unwrap();
     assert_eq!(State::from_api(&gs).0.mode, Mode::Standard);
 }
+
+#[test]
+fn constrictor_walls_territory() {
+    // With walls, a body that would have moved away in standard still blocks the BFS.
+    use snake::eval::territory_opt;
+    let c = ctx(5, 5, Mode::Constrictor);
+    // Snake 0 at (0,1) boxed in by snake 1's body along x=1 (tail at (1,0)).
+    let s = st(
+        vec![sn(&c, &[(0, 1), (0, 0)], 100), sn(&c, &[(1, 4), (1, 3), (1, 2), (1, 1), (1, 0)], 100)],
+        vec![],
+    );
+    let free = territory_opt(&c, &s, false);
+    let walls = territory_opt(&c, &s, true);
+    assert!(walls.area[0] < free.area[0]);
+    assert_eq!(walls.area[0], 2); // head (0,1) + (0,2); the longer snake 1 wins (0,3),(0,4)
+}

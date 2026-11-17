@@ -46,7 +46,8 @@ fn set_param(p: &mut Params, k: &str, v: &str) {
     s!(w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
        len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
        w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-       latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius);
+       latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
+       royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum);
 }
 
 fn perspective(st: &State, i: usize) -> State {

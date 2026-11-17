@@ -36,6 +36,12 @@ pub struct Params {
     pub con_walls: i32,
     /// 1v1 (two snakes alive): override for opp_radius (0 = no override).
     pub duel_opp_radius: i32,
+    /// Royale overrides (0 / -1 = keep the base value).
+    pub royale_hunger_health: i32,
+    pub royale_w_health: i32,
+    /// Constrictor overrides (-1 = keep the base value).
+    pub con_w_opp_area: i32,
+    pub con_w_opp_area_sum: i32,
 }
 
 impl Default for Params {
@@ -65,11 +71,48 @@ impl Default for Params {
             ring_damage: 0,
             con_walls: 0,
             duel_opp_radius: 0,
+            royale_hunger_health: 0,
+            royale_w_health: -1,
+            con_w_opp_area: -1,
+            con_w_opp_area_sum: -1,
         }
     }
 }
 
 impl Params {
+    /// Per-mode overrides picked from the game mode and the number of alive snakes.
+    /// Returns None when nothing changes (the default: every override is off).
+    pub fn for_game(&self, mode: crate::board::Mode, alive: usize) -> Option<Params> {
+        use crate::board::Mode;
+        let mut q = self.clone();
+        let mut changed = false;
+        if alive == 2 && self.duel_opp_radius > 0 {
+            q.opp_radius = self.duel_opp_radius;
+            changed = true;
+        }
+        if mode == Mode::Royale {
+            if self.royale_hunger_health > 0 {
+                q.hunger_health = self.royale_hunger_health;
+                changed = true;
+            }
+            if self.royale_w_health >= 0 {
+                q.w_health = self.royale_w_health;
+                changed = true;
+            }
+        }
+        if mode == Mode::Constrictor {
+            if self.con_w_opp_area >= 0 {
+                q.w_opp_area = self.con_w_opp_area;
+                changed = true;
+            }
+            if self.con_w_opp_area_sum >= 0 {
+                q.w_opp_area_sum = self.con_w_opp_area_sum;
+                changed = true;
+            }
+        }
+        if changed { Some(q) } else { None }
+    }
+
     pub fn from_env() -> Self {
         let mut p = Params::default();
         macro_rules! env_override {
@@ -86,7 +129,8 @@ impl Params {
             w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
             len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-            latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius
+            latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
+            royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum
         );
         p
     }
