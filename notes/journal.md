@@ -44,3 +44,5 @@
 - Eval agent: FOOD_MODE=1 + EAT_BONUS=30 confirmed for 4p at ms 20 on two seed sets (+0.34, +0.32 paired place).
   Merged into main (7b533e5, default off). My own check at ms 50 (80 games, seed 77000) still running.
 - Oracle session expired (sign-in page). Retries paused: I can't type the password. Needs the user to sign in again.
+- 05:33 **v3 live** (switched right after game 846aec63 ended): food eval confirmed at ms 50, 80 games seed 77000,
+  win 31.9 vs 18.1, paired place +0.287 ±0.279.
