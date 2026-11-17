@@ -150,6 +150,29 @@ impl Default for Params {
 }
 
 impl Params {
+    /// Set one param by its lower-case field name (used by the arena / probe bot specs).
+    pub fn set(&mut self, k: &str, v: &str) {
+        let p = self;
+    macro_rules! s {
+        ($($f:ident),*) => {
+            match k {
+                $( stringify!($f) => { p.$f = v.parse().expect("bad value"); } )*
+                _ => panic!("unknown param {k}"),
+            }
+        };
+    }
+    s!(w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
+       len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
+       w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
+       latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
+       royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
+       con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
+       len_lead_target, w_head_danger,
+       w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
+       duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
+       food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl);
+}
+
     /// Per-mode overrides picked from the game mode and the number of alive snakes.
     /// Returns None when nothing changes (the default: every override is off).
     pub fn for_game(&self, mode: crate::board::Mode, alive: usize) -> Option<Params> {
