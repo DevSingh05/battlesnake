@@ -50,6 +50,44 @@ pub struct Params {
     pub con_reach_cap: i32,
     pub w_con_reach: i32,
     pub w_con_reach_opp: i32,
+    // ---- Added eval features (all default off = old behaviour) ----
+    /// Hunger also triggers while our length lead over the longest opponent is below this.
+    /// (Old behaviour: 2, i.e. hungry when my_len <= max_opp_len + 1.)
+    pub len_lead_target: i32,
+    /// Penalty per opponent head (length >= ours) at Manhattan distance 2 from our head.
+    pub w_head_danger: i32,
+    /// Bonus per shorter opponent head at Manhattan distance 2 (we threaten it).
+    pub w_kill_threat: i32,
+    /// Penalty when our head is on the board edge (doubled in a corner).
+    pub w_edge: i32,
+    /// Penalty per missing cell when the cells we can reach alone (time-aware flood fill,
+    /// ignoring other heads) are fewer than our length.
+    pub w_solo_trapped: i32,
+    /// Bonus per food in our territory (capped at 3 food).
+    pub w_food_owned: i32,
+    /// Duel-phase overrides (exactly one opponent alive); -1 = use the normal value.
+    pub duel_w_opp_area: i32,
+    pub duel_w_len: i32,
+    pub duel_len_cap: i32,
+    /// Aggression: when our length lead over an opponent is >= aggr_lead, reward being close
+    /// to its head (per cell of Manhattan distance, nearest such opponent).
+    pub w_aggr: i32,
+    pub aggr_lead: i32,
+    /// Duel override for hunger_health (-1 = off).
+    pub duel_hunger_health: i32,
+    /// 0 = old food term (distance to Voronoi-owned food only; no food on board scored as
+    /// "no food"). 1 = own distance to nearest food, +food_contest if not ours, capped at
+    /// food_far; an empty board is neutral (the search never spawns food).
+    pub food_mode: i32,
+    pub food_contest: i32,
+    pub food_far: i32,
+    /// Checkerboard parity discount on territory, percent of the excess over 2*min(b,w)+1.
+    pub parity_pct: i32,
+    /// Bonus for eating inside the search, decaying by eat_decay_pct per ply (0 = off).
+    pub eat_bonus: i32,
+    pub eat_decay_pct: i32,
+    /// Weight on (tails in our territory) - (max tails in an opponent's territory).
+    pub w_tail_ctrl: i32,
 }
 
 impl Default for Params {
@@ -88,6 +126,25 @@ impl Default for Params {
             con_reach_cap: 0,
             w_con_reach: 30,
             w_con_reach_opp: 15,
+            len_lead_target: 2,
+            w_head_danger: 0,
+            w_kill_threat: 0,
+            w_edge: 0,
+            w_solo_trapped: 0,
+            w_food_owned: 0,
+            duel_w_opp_area: -1,
+            duel_w_len: -1,
+            duel_len_cap: -1,
+            w_aggr: 0,
+            aggr_lead: 2,
+            duel_hunger_health: -1,
+            food_mode: 0,
+            food_contest: 3,
+            food_far: 20,
+            parity_pct: 0,
+            eat_bonus: 0,
+            eat_decay_pct: 85,
+            w_tail_ctrl: 0,
         }
     }
 }
@@ -148,7 +205,11 @@ impl Params {
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
             latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
             royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
-            con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp
+            con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
+            len_lead_target, w_head_danger,
+            w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
+            duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
+            food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl
         );
         p
     }

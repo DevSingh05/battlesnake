@@ -15,16 +15,49 @@ pub struct Territory {
     pub food_dist: [i32; 16],
     /// Number of hazard cells owned.
     pub hazard_area: [i32; 16],
+    /// Number of food cells owned.
+    pub food_owned: [i32; 16],
+    /// Owned cells on the even checkerboard colour.
+    pub area_even: [i32; 16],
+    /// Number of snake tails (any snake) inside each snake's territory.
+    pub tails_owned: [i32; 16],
+    /// Snake 0's own (solo, time-aware) distance to the nearest food, plus the contest penalty
+    /// when that food is not in our territory. -1 = not computed, 0 when the board has no food,
+    /// 999 when food exists but none is reachable.
+    pub food_d0: i32,
+}
+
+impl Territory {
+    /// Territory with checkerboard parity: a snake alternates colours, so a region with b dark
+    /// and w light cells has at most 2*min(b,w)+1 usable cells. `pct` = how much of the
+    /// excess to discount (0 = plain area, 100 = full parity bound).
+    #[inline]
+    pub fn parity_area(&self, i: usize, pct: i32) -> i32 {
+        let a = self.area[i];
+        if pct == 0 {
+            return a;
+        }
+        let e = self.area_even[i];
+        let bound = 2 * e.min(a - e) + 1;
+        let excess = (a - bound).max(0);
+        a - pct * excess / 100
+    }
 }
 
 /// Multi-source BFS. Cells reached first by exactly one snake belong to it; ties go to
 /// the strictly longer snake, otherwise nobody.
 pub fn territory(ctx: &Ctx, st: &State) -> Territory {
-    territory_opt(ctx, st, false)
+    territory_ex(ctx, st, false, None)
 }
 
 /// walls = true: body cells never free up (constrictor, where every tail stays put).
 pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
+    territory_ex(ctx, st, walls, None)
+}
+
+/// Like `territory_opt`, optionally also computing `food_d0` (see Territory) with the given
+/// penalty for food that we do not own.
+pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food_contest: Option<i32>) -> Territory {
     let cells = ctx.cells();
     let n = st.snakes.len();
     // free_at[c]: number of moves after which the cell is free (0 = free now).
@@ -95,11 +128,31 @@ pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
         }
         std::mem::swap(&mut cur, &mut nxt);
     }
-    let mut t = Territory { area: [0; 16], food_dist: [999; 16], hazard_area: [0; 16] };
+    let mut t = Territory {
+        area: [0; 16],
+        food_dist: [999; 16],
+        hazard_area: [0; 16],
+        food_owned: [0; 16],
+        area_even: [0; 16],
+        tails_owned: [0; 16],
+        food_d0: -1,
+    };
+    for s in &st.snakes {
+        if s.alive {
+            let o = owner[*s.body.last().unwrap() as usize];
+            if (o as usize) < n {
+                t.tails_owned[o as usize] += 1;
+            }
+        }
+    }
     for c in 0..cells {
         let o = owner[c];
         if (o as usize) < n {
             t.area[o as usize] += 1;
+            let (x, y) = ctx.xy(c as u16);
+            if (x + y) & 1 == 0 {
+                t.area_even[o as usize] += 1;
+            }
             if ctx.hazard[c] > 0 {
                 t.hazard_area[o as usize] += 1;
             }
@@ -108,13 +161,102 @@ pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
     for &f in &st.food {
         let o = owner[f as usize];
         if (o as usize) < n {
+            t.food_owned[o as usize] += 1;
             let fd = dist[f as usize] as i32;
             if fd < t.food_dist[o as usize] {
                 t.food_dist[o as usize] = fd;
             }
         }
     }
+    if let Some(pen) = food_contest {
+        t.food_d0 = if st.food.is_empty() {
+            0
+        } else if !st.snakes[0].alive {
+            999
+        } else {
+            // Solo BFS from our head, same body timing as above, ignoring other heads.
+            let mut sd = [u16::MAX; crate::board::MAX_CELLS];
+            let h = st.snakes[0].head();
+            sd[h as usize] = 0;
+            cur.clear();
+            cur.push(h);
+            let mut d: u16 = 0;
+            while !cur.is_empty() {
+                d += 1;
+                nxt.clear();
+                for &c in &cur {
+                    for dir in DIRS {
+                        if let Some(nc) = ctx.step(c, dir) {
+                            let ni = nc as usize;
+                            if sd[ni] != u16::MAX || free_at[ni] > d {
+                                continue;
+                            }
+                            sd[ni] = d;
+                            nxt.push(nc);
+                        }
+                    }
+                }
+                std::mem::swap(&mut cur, &mut nxt);
+            }
+            let mut best = 999i32;
+            for &f in &st.food {
+                let fd = sd[f as usize];
+                if fd != u16::MAX {
+                    let v = fd as i32 + if owner[f as usize] == 0 { 0 } else { pen };
+                    best = best.min(v);
+                }
+            }
+            best
+        };
+    }
     t
+}
+
+/// Cells snake `i` can reach on its own (time-aware: a body cell opens once that segment
+/// has moved away), ignoring where other heads go. Stops counting at `cap`.
+pub fn solo_reach(ctx: &Ctx, st: &State, i: usize, cap: i32) -> i32 {
+    let mut free_at = [0u16; crate::board::MAX_CELLS];
+    for s in &st.snakes {
+        if !s.alive {
+            continue;
+        }
+        let l = s.body.len();
+        for (k, &c) in s.body.iter().enumerate() {
+            let t = (l - k) as u16;
+            if t > free_at[c as usize] {
+                free_at[c as usize] = t;
+            }
+        }
+    }
+    let mut seen = [false; crate::board::MAX_CELLS];
+    let h = st.snakes[i].head();
+    seen[h as usize] = true;
+    let mut cur = vec![h];
+    let mut nxt = Vec::new();
+    let mut count = 0;
+    let mut d: u16 = 0;
+    while !cur.is_empty() {
+        d += 1;
+        nxt.clear();
+        for &c in &cur {
+            for dir in DIRS {
+                if let Some(nc) = ctx.step(c, dir) {
+                    let ni = nc as usize;
+                    if seen[ni] || free_at[ni] > d {
+                        continue;
+                    }
+                    seen[ni] = true;
+                    count += 1;
+                    if count >= cap {
+                        return count;
+                    }
+                    nxt.push(nc);
+                }
+            }
+        }
+        std::mem::swap(&mut cur, &mut nxt);
+    }
+    count
 }
 
 pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
@@ -126,26 +268,43 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     if alive_opp == 0 && st.snakes.len() > 1 {
         return WIN;
     }
-    let t = territory_opt(ctx, st, p.con_walls != 0 && ctx.mode == Mode::Constrictor);
-    let my_area = t.area[0];
+    let food_contest = if p.food_mode == 1 && ctx.mode != Mode::Constrictor { Some(p.food_contest) } else { None };
+    let t = territory_ex(ctx, st, p.con_walls != 0 && ctx.mode == Mode::Constrictor, food_contest);
+    let my_area = t.parity_area(0, p.parity_pct);
     let mut max_opp_area = 0;
     let mut max_opp_len = 0i32;
     let mut sum_opp_area = 0;
     for (i, s) in st.snakes.iter().enumerate().skip(1) {
         if s.alive {
-            max_opp_area = max_opp_area.max(t.area[i]);
-            sum_opp_area += t.area[i];
+            let a = t.parity_area(i, p.parity_pct);
+            max_opp_area = max_opp_area.max(a);
+            sum_opp_area += a;
             max_opp_len = max_opp_len.max(s.len() as i32);
         }
     }
     let my_len = me.len() as i32;
     let mut score = 0i32;
+    let duel = alive_opp == 1;
+    let pick = |v: i32, duel_v: i32| if duel && duel_v >= 0 { duel_v } else { v };
+    let w_opp_area = pick(p.w_opp_area, p.duel_w_opp_area);
+    let w_len = pick(p.w_len, p.duel_w_len);
+    let len_cap = pick(p.len_cap, p.duel_len_cap);
+    let hunger_health = pick(p.hunger_health, p.duel_hunger_health);
 
     // Territory.
     score += p.w_area * my_area;
     if alive_opp > 0 {
-        score -= p.w_opp_area * max_opp_area;
+        score -= w_opp_area * max_opp_area;
         score -= p.w_opp_area_sum * sum_opp_area / alive_opp.max(1);
+    }
+    if p.w_tail_ctrl != 0 && alive_opp > 0 {
+        let mut mx = 0;
+        for (i, s) in st.snakes.iter().enumerate().skip(1) {
+            if s.alive {
+                mx = mx.max(t.tails_owned[i]);
+            }
+        }
+        score += p.w_tail_ctrl * (t.tails_owned[0] - mx);
     }
     // Trapped: territory smaller than our length is a slow death.
     let con = ctx.mode == Mode::Constrictor;
@@ -165,13 +324,35 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
 
     // Length advantage (capped: being a little longer than everyone matters most).
     if ctx.mode != Mode::Constrictor {
-        let diff = (my_len - max_opp_len).clamp(-p.len_cap, p.len_cap);
-        score += p.w_len * diff;
+        let diff = (my_len - max_opp_len).clamp(-len_cap, len_cap);
+        score += w_len * diff;
         score += p.w_len_raw * my_len.min(p.len_soft_cap);
 
         // Hunger: pull toward reachable food when health is low or we're short.
+        let hungry = me.health < hunger_health || my_len - max_opp_len < p.len_lead_target;
+        if p.food_mode == 1 {
+            // Our own distance to the nearest food (contested food costs extra). The search
+            // spawns no food, so an empty board is neutral rather than starvation.
+            let fd = t.food_d0;
+            if !st.food.is_empty() {
+                if fd < 999 {
+                    if hungry {
+                        score -= p.w_food_dist * fd.min(p.food_far);
+                    }
+                    if me.health <= fd {
+                        score -= p.w_starve;
+                    }
+                } else {
+                    if hungry {
+                        score -= p.w_food_dist * p.food_far;
+                    }
+                    if me.health < hunger_health {
+                        score -= p.w_no_food;
+                    }
+                }
+            }
+        } else {
         let fd = t.food_dist[0];
-        let hungry = me.health < p.hunger_health || my_len <= max_opp_len + 1;
         if fd < 999 {
             if hungry {
                 score -= p.w_food_dist * fd;
@@ -179,10 +360,52 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
             if me.health <= fd {
                 score -= p.w_starve; // can't reach our nearest food in time
             }
-        } else if me.health < p.hunger_health {
+        } else if me.health < hunger_health {
             score -= p.w_no_food;
         }
+        }
         score += p.w_health * me.health / 10;
+        if p.w_food_owned != 0 {
+            score += p.w_food_owned * t.food_owned[0].min(3);
+        }
+    }
+
+    // Head-to-head pressure, aggression and edges.
+    if p.w_head_danger != 0 || p.w_kill_threat != 0 || p.w_aggr != 0 {
+        let mh = me.head();
+        let mut aggr_d = i32::MAX;
+        for s in st.snakes.iter().skip(1) {
+            if !s.alive {
+                continue;
+            }
+            let d = ctx.dist(mh, s.head());
+            let ol = s.len() as i32;
+            if d == 2 {
+                if ol >= my_len {
+                    score -= p.w_head_danger;
+                } else {
+                    score += p.w_kill_threat;
+                }
+            }
+            if my_len - ol >= p.aggr_lead {
+                aggr_d = aggr_d.min(d);
+            }
+        }
+        if aggr_d != i32::MAX {
+            score -= p.w_aggr * aggr_d;
+        }
+    }
+    if p.w_edge != 0 {
+        let (x, y) = ctx.xy(me.head());
+        let ex = (x == 0 || x == ctx.w - 1) as i32;
+        let ey = (y == 0 || y == ctx.h - 1) as i32;
+        score -= p.w_edge * (ex + ey);
+    }
+    if p.w_solo_trapped != 0 {
+        let r = solo_reach(ctx, st, 0, my_len);
+        if r < my_len {
+            score -= p.w_solo_trapped * (my_len - r);
+        }
     }
 
     // Hazards (Royale): owning hazard cells is worth less.

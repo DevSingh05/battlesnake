@@ -161,7 +161,26 @@ impl<'a> Searcher<'a> {
             }
             let mut child = st.clone();
             child.advance(self.ctx, &moves[..n]);
-            let v = self.max_node(&child, depth - 1, ply + 1, alpha, beta);
+            // Eat-early bonus: reward eating sooner rather than at the horizon.
+            let bonus = if self.p.eat_bonus != 0
+                && self.ctx.mode != crate::board::Mode::Constrictor
+                && child.snakes[0].alive
+                && child.snakes[0].len() > st.snakes[0].len()
+            {
+                let mut b = self.p.eat_bonus as f64;
+                for _ in 0..ply {
+                    b *= self.p.eat_decay_pct as f64 / 100.0;
+                }
+                b as i32
+            } else {
+                0
+            };
+            let v = if bonus == 0 {
+                self.max_node(&child, depth - 1, ply + 1, alpha, beta)
+            } else {
+                self.max_node(&child, depth - 1, ply + 1, alpha.saturating_sub(bonus), beta.saturating_sub(bonus))
+                    .saturating_add(bonus)
+            };
             if v < best {
                 best = v;
             }
