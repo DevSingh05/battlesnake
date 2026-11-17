@@ -102,3 +102,4 @@
 - v6 staged: CON_ROOT_CENTER=40 (Constrictor only). Modes agent: +0.225 ±0.170 and +0.192 ±0.162 (240 g each, 2 seeds);
   main: +0.344 ±0.323 (80 g, seed 17000). v5 and v6 pick identical moves and scores on 13 live non-constrictor... positions
   (depth 5), i.e. the merged code doesn't change other modes.
+- 10:21 **v6 live** (safe switch).
