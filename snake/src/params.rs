@@ -42,6 +42,12 @@ pub struct Params {
     /// Constrictor overrides (-1 = keep the base value).
     pub con_w_opp_area: i32,
     pub con_w_opp_area_sum: i32,
+    /// Constrictor: skip the area-below-length trapped penalty (length grows every turn there).
+    pub con_no_trapped: i32,
+    /// Constrictor survival term: reachable cells through walls, capped (0 = off).
+    pub con_reach_cap: i32,
+    pub w_con_reach: i32,
+    pub w_con_reach_opp: i32,
 }
 
 impl Default for Params {
@@ -75,6 +81,10 @@ impl Default for Params {
             royale_w_health: -1,
             con_w_opp_area: -1,
             con_w_opp_area_sum: -1,
+            con_no_trapped: 0,
+            con_reach_cap: 0,
+            w_con_reach: 30,
+            w_con_reach_opp: 15,
         }
     }
 }
@@ -130,7 +140,8 @@ impl Params {
             len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
             latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
-            royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum
+            royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
+            con_no_trapped, con_reach_cap, w_con_reach, w_con_reach_opp
         );
         p
     }

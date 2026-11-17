@@ -148,8 +148,19 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
         score -= p.w_opp_area_sum * sum_opp_area / alive_opp.max(1);
     }
     // Trapped: territory smaller than our length is a slow death.
-    if my_area < my_len {
+    let con = ctx.mode == Mode::Constrictor;
+    if my_area < my_len && !(con && p.con_no_trapped != 0) {
         score -= p.w_trapped * (my_len - my_area);
+    }
+    // Constrictor survival: cells reachable through permanent walls = turns left to live.
+    if con && p.con_reach_cap > 0 {
+        let cap = p.con_reach_cap;
+        score += p.w_con_reach * reach_walls(ctx, st, 0, cap);
+        for (i, s) in st.snakes.iter().enumerate().skip(1) {
+            if s.alive {
+                score += p.w_con_reach_opp * (cap - reach_walls(ctx, st, i, cap));
+            }
+        }
     }
 
     // Length advantage (capped: being a little longer than everyone matters most).
@@ -183,4 +194,40 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     // Fewer opponents is better.
     score -= p.w_opp_alive * alive_opp;
     score
+}
+
+/// Number of cells snake i can reach (BFS from its head, every body cell a wall, other heads'
+/// neighbourhoods ignored), stopping at cap.
+pub fn reach_walls(ctx: &Ctx, st: &State, i: usize, cap: i32) -> i32 {
+    let mut seen = [false; crate::board::MAX_CELLS];
+    for s in &st.snakes {
+        if s.alive {
+            for &c in &s.body {
+                seen[c as usize] = true;
+            }
+        }
+    }
+    let mut stack: [u16; crate::board::MAX_CELLS] = [0; crate::board::MAX_CELLS];
+    let mut sp = 0;
+    stack[sp] = st.snakes[i].head();
+    sp += 1;
+    let mut n = 0;
+    while sp > 0 {
+        sp -= 1;
+        let c = stack[sp];
+        for d in DIRS {
+            if let Some(nc) = ctx.step(c, d) {
+                if !seen[nc as usize] {
+                    seen[nc as usize] = true;
+                    n += 1;
+                    if n >= cap {
+                        return cap;
+                    }
+                    stack[sp] = nc;
+                    sp += 1;
+                }
+            }
+        }
+    }
+    n
 }
