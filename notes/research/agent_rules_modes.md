@@ -26,3 +26,29 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
 - 04:25 Confirm (240 games, seed 5000): notrap 26.1/2.12 vs 23.9/2.26; notrap+CON_W_OPP_AREA=10+SUM=3
   29.4/2.13 vs 20.6/2.59 (best). Live loss 27f34360: trapped penalty dominated root scores. Comment 2 posted.
   Running: duel DUEL_OPP_RADIUS=30, royale hunger 90/w_health 3, royale RING_DAMAGE=4 (120 games each).
+- 04:30 main shipped v2 (con settings via env). Second live constrictor loss 3d83aa39: probe (new bin/probe.rs,
+  280 ms) at t8: v2 picks left (depth 5); v2+CON_MAX_OPP_SEARCH=1 picks up (depth 10); walls+opp1 also up.
+  Eval margins are tiny (up -1258 vs left -1259). Paused royale chain (SIGSTOP on its shell) after duel;
+  testing CON_MAX_OPP_SEARCH=1 and CON_WALLS=1 on top of v2 (240 games, seed 7000).
+- 05:35 DUEL: DUEL_OPP_RADIUS=30 vs base, 120 games: 85.8% vs 14.2% (place 1.14/1.86). Huge; confirming.
+  Royale chain killed (base changes with v3). Board: by mistake my gh --edit-last overwrote the eval agent's
+  newest comment (same account); restored it from GitHub's edit history within 30 s, and put my update in my
+  own comment 2 by id. Lesson: never use --edit-last on the shared board.
+- Royale live losses 1a814699 / 76216845 probed (t127-133, t166-172): moves forced, alternatives proven
+  losses; the longer opponent held the safe zone. Hunger/w_health variants do not change those moves.
+- 05:45 Constrictor v2+CON_MAX_OPP_SEARCH=1 vs v2, 240 games seed 7000: 26.2/2.34 vs 23.8/2.48 (small +).
+  Live ad0c1582 t4: v2 (2 opps searched) calls the centre move a proven loss (two opponents ganging up)
+  and goes to the edge; opp1 goes centre. Rebased on main (v3). Queued: royale v3 vs food off (60, seed 11000),
+  royale v3+hunger90/w_health3 vs v3 (60), after con walls test.
+- 06:30 Seed 8000 (240 games, base v2+v3 food): walls 28.4/21.6 (place +0.02), walls+opp1 28.2/21.8 (+0.12),
+  opp1 22.4/27.6 (-0.05, drop). Duel confirm seed 9000 (60 games, v3 base): DUEL_OPP_RADIUS=30 85.0/15.0, +0.70.
+  Comment 3 posted (ship DUEL_OPP_RADIUS=30, CON_WALLS=1). Added W_RING_AREA/W_RING_HEAD/RING_K (Royale ring
+  eval). Running royale (60 games, seed 12000, base v3+duel radius): ring 5/50, W_HAZARD_AREA=8.
+- 08:20 Royale 60 games seed 12000 (base v3+DUEL_OPP_RADIUS=30): W_RING_AREA=5,W_RING_HEAD=50 place -0.03 +-0.34;
+  W_HAZARD_AREA=8 +0.08 +-0.34 (both noise). Probes on 7a28b682/a7b6f403: same moves. Running stronger combo
+  (ring 10/100, RING_K 15, hazard area 8), 120 games seed 13000.
+  Constrictor live 1f59305b, 9757c096: t0 'down' from (1,1) corner (tie with left) in 3 of 4 losses; central
+  moves become coalition-proven losses by t4-t8. W_CON_CENTER (added, off) does not change those moves.
+- 09:45 CON_ROOT_CENTER=40 vs v4-con (base incl. DUEL_OPP_RADIUS=30), 240 games: seed 14000 +0.225+-0.170,
+  seed 15000 +0.192+-0.162 (confirmed). +CON_WALLS=1 seed 14000 +0.296+-0.162. Board comment 3 edited (by id).
+  Main shipped DUEL_OPP_RADIUS=30 as v5. Running 4p Standard OPP_RADIUS 30 / 12 vs v5 (80 games, seed 16000).

@@ -15,6 +15,8 @@ pub struct Territory {
     pub food_dist: [i32; 16],
     /// Number of hazard cells owned.
     pub hazard_area: [i32; 16],
+    /// Owned cells on the next-shrink ring (border of the safe zone; Royale, see Ctx::ring).
+    pub ring_area: [i32; 16],
     /// Number of food cells owned.
     pub food_owned: [i32; 16],
     /// Owned cells on the even checkerboard colour.
@@ -134,6 +136,7 @@ pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food: Option<(i32, bool)
         area: [0; 16],
         food_dist: [999; 16],
         hazard_area: [0; 16],
+        ring_area: [0; 16],
         food_owned: [0; 16],
         area_even: [0; 16],
         tails_owned: [0; 16],
@@ -157,6 +160,8 @@ pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food: Option<(i32, bool)
             }
             if ctx.hazard[c] > 0 {
                 t.hazard_area[o as usize] += 1;
+            } else if ctx.ring[c] > 0 {
+                t.ring_area[o as usize] += 1;
             }
         }
     }
@@ -455,6 +460,12 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
             score -= p.w_aggr * aggr_d;
         }
     }
+    // Constrictor: stay central (open space lasts longest there; corners get sealed early).
+    if p.w_con_center != 0 && ctx.mode == Mode::Constrictor {
+        let (x, y) = ctx.xy(me.head());
+        let d = (2 * x - (ctx.w - 1)).abs() + (2 * y - (ctx.h - 1)).abs();
+        score -= p.w_con_center * d / 2;
+    }
     if p.w_edge != 0 {
         let (x, y) = ctx.xy(me.head());
         let ex = (x == 0 || x == ctx.w - 1) as i32;
@@ -472,6 +483,14 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     score -= p.w_hazard_area * t.hazard_area[0];
     if ctx.hazard[me.head() as usize] > 0 {
         score -= p.w_in_hazard;
+    }
+    // Royale: cells on the border of the safe zone may turn into hazard at the next shrink.
+    // Applies when the next shrink is at most ring_k turns after this node.
+    if p.w_ring_area != 0 && ctx.ring_turn != i32::MAX && ctx.ring_turn - st.turn <= p.ring_k {
+        score -= p.w_ring_area * t.ring_area[0];
+        if ctx.ring[me.head() as usize] > 0 {
+            score -= p.w_ring_head;
+        }
     }
 
     // Fewer opponents is better.
