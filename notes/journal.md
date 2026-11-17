@@ -51,3 +51,12 @@
 - My 05:33 v3 switch was NOT clean: game 1c919357 started at 05:33:05, its first /move calls were refused while the server
   restarted (cloudflared log 10:33:06Z), probably a lost game. My wait loop only watched one game. New tools/switch_live.sh
   waits for all games ended + 45 s idle before switching. Use it for every deploy.
+
+## 2026-11-17 06:29
+- Ratings: Standard 45.1 (from 38.9), Royale 24.4, Constrictor 16.8 (from 2.8), Duels 10.9 (from 11.6). Overall win 80.8%.
+- v3 live: Constrictor 4/4 firsts (v2 settings), Duels 3/3, Standard+Royale 4p 5 firsts / 2 deaths (both Royale, one tunnel timeout).
+  The Duels loss on the arena is probably 1c919357 (moves refused during my 05:33 switch).
+- Timeouts total 12; v3 logs show 2 in 1308 moves (p50 254, p95 338). Tunnel spikes.
+- Eval agent: v3 food stays in Royale (off = -0.28 place); hazard-aware food = no gain; replay tool merged (aeef41f).
+  Royale losses are positional (cut off inside the safe zone); modes agent has a ring-area eval option (W_RING_AREA, off).
+- Oracle still signed out (needs the user).
