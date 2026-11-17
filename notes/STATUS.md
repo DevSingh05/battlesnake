@@ -8,12 +8,13 @@ their replays), turn it into small changes, verify each locally against the live
 Learned eval / MCTS stays on the list for when the search + heuristics gains flatten out.
 
 ## Live
-- **v2 live since 4:15 AM 17 Nov** (v1 from 3:20 AM) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
-  10 placement games each before it is ranked. Server `variants/v2/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 220 ms),
+- **v3 live since 5:33 AM 17 Nov** (v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
+  10 placement games each before it is ranked. Server `variants/v3/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
 ## Oracle hosting (in progress)
+- **Needs the user:** Oracle console session expired at ~05:30 17 Nov; sign in again in Chrome so retries can continue.
 - Account made by the user 17 Nov (Free Tier / trial, home region US East Ashburn). Plan: VM.Standard.A1.Flex (Always
   Free-eligible), Ubuntu 24.04, 46.6 GB boot, new VCN, SSH key ~/.ssh/battlesnake_oci. User OK'd starting at 2 OCPU/12 GB
   and resizing to 4/24 later (resize = stop, edit shape, start; disk kept).
@@ -26,6 +27,7 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
 ## Builds
 | Build | What | Local result |
 |---|---|---|
+| v3 | v2 + eat-early food eval: FOOD_MODE=1 (own distance to food, contested +3, empty board neutral in search) + EAT_BONUS=30 (decay 0.85/ply) | 4p: +0.34 / +0.32 paired place at ms 20 (agent, 2 seeds); ms 50 seed 77000: 31.9/18.1 win%, +0.29 ±0.28 (main). Duels ~neutral |
 | v2 | v1 + rules fixes (Royale detected by map, constrictor grow order, 32 rule tests) + main.rs latency margin/panic fallback; Constrictor: CON_NO_TRAPPED=1, CON_W_OPP_AREA=10, CON_W_OPP_AREA_SUM=3 (set in variants/v2/snake launcher) | Constrictor 4p vs base: 29.4/20.6 win% (240 g, agent) and 29.6/20.4 (60 g, seed 9100, main); other modes = v1 behaviour |
 | v1 | Rust; paranoid alpha-beta over simultaneous moves (us vs 2 nearest opponents), iterative deepening to the deadline; eval = time-aware Voronoi territory + capped length lead + hunger/food + hazard penalty | baseline |
 

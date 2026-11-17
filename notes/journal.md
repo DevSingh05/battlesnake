@@ -27,3 +27,22 @@
 - **v2 deployed 04:15**: merged code, Constrictor overrides via variants/v2/snake launcher. Check: 60 games seed 9100,
   29.6% vs 20.4% win, avg place 2.16 vs 2.63. Switch kills the server for ~20 s (watchdog restart); fine between games.
 - Search agent: bitboard territory + make/unmake = 5.6x nodes/s, but at 60 ms duels deeper paranoid search alone is 50/50.
+
+## 2026-11-17 04:31
+- Arena profile (placement, 5 games each): Standard 29.8 (5/5 won), Royale 21.9 (5/5), Duels 7.9 (5/5),
+  Constrictor 2.8 (2/5). Overall 17 firsts in 20 games. **7 timeouts in 1106 moves**, p50 328 ms, p95 404 ms.
+- Cause: our compute is a steady ~280 ms; the Cloudflare quick tunnel adds 40 ms usually but 120-220 ms on many moves
+  (69 moves reported >= 400 ms, several at 500 = timeout). Not CPU: our_ms stays ~280 on those moves.
+- Fix 04:30: SNAKE_LATENCY_MS=300 in the v2 launcher (compute ~200 ms). Restarted between games. Real fix is the Oracle
+  VM next to the US-EAST engine (no tunnel); still out of A1 capacity (AD-1 retried 04:20).
+
+## 2026-11-17 05:30
+- Ratings (arena profile): Standard 38.9 (up from 29.8), Royale 24.4, Duels 11.6; overall win 80.6%, p95 latency 370 ms.
+- Since the 300 ms margin (04:30): 1568 moves, p50 255, p95 343, 2 timeouts (tunnel spikes > 300 ms), both in games we won.
+- v2 live losses: Royale x2 (starved in hazard late; safe zone held by a longer snake, didn't eat hazard food in reach),
+  Constrictor x3 (two early self-traps after being walled into a corner, one late head-to-head). All routed to modes agent.
+- Eval agent: FOOD_MODE=1 + EAT_BONUS=30 confirmed for 4p at ms 20 on two seed sets (+0.34, +0.32 paired place).
+  Merged into main (7b533e5, default off). My own check at ms 50 (80 games, seed 77000) still running.
+- Oracle session expired (sign-in page). Retries paused: I can't type the password. Needs the user to sign in again.
+- 05:33 **v3 live** (switched right after game 846aec63 ended): food eval confirmed at ms 50, 80 games seed 77000,
+  win 31.9 vs 18.1, paired place +0.287 ±0.279.
