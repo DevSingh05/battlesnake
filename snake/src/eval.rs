@@ -400,6 +400,12 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
             score -= p.w_aggr * aggr_d;
         }
     }
+    // Constrictor: stay central (open space lasts longest there; corners get sealed early).
+    if p.w_con_center != 0 && ctx.mode == Mode::Constrictor {
+        let (x, y) = ctx.xy(me.head());
+        let d = (2 * x - (ctx.w - 1)).abs() + (2 * y - (ctx.h - 1)).abs();
+        score -= p.w_con_center * d / 2;
+    }
     if p.w_edge != 0 {
         let (x, y) = ctx.xy(me.head());
         let ex = (x == 0 || x == ctx.w - 1) as i32;

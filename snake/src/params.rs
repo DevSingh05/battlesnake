@@ -49,6 +49,8 @@ pub struct Params {
     pub con_w_opp_area_sum: i32,
     /// Constrictor: skip the area-below-length trapped penalty (length grows every turn there).
     pub con_no_trapped: i32,
+    /// Constrictor: penalty per step of head distance from the centre (0 = off).
+    pub w_con_center: i32,
     /// Constrictor override for max_opp_search (-1 = keep).
     pub con_max_opp_search: i32,
     /// Constrictor survival term: reachable cells through walls, capped (0 = off).
@@ -130,6 +132,7 @@ impl Default for Params {
             con_w_opp_area: -1,
             con_w_opp_area_sum: -1,
             con_no_trapped: 0,
+            w_con_center: 0,
             con_max_opp_search: -1,
             con_reach_cap: 0,
             w_con_reach: 30,
@@ -174,7 +177,7 @@ impl Params {
        w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
        latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, duel_opp_radius,
        royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
-       con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
+       con_no_trapped, w_con_center, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
        len_lead_target, w_head_danger,
        w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
        duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
@@ -236,7 +239,7 @@ impl Params {
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
             latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, duel_opp_radius,
             royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
-            con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
+            con_no_trapped, w_con_center, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
             len_lead_target, w_head_danger,
             w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
             duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
