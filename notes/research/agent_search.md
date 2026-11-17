@@ -56,7 +56,7 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
 - Queue restarted at --ms 55 (live is now ~200 ms compute): c1 ORDER+FOCUS vs base (same build),
   c2 ORDER+FOCUS vs TIME_PCT=29 (base at about v2's speed), c3 ORDER vs base, c4 EXT=2 duel.
 
-## 06:01 results so far, rebased on main v3 (food eval)
+## 05:48 results so far, rebased on main v3 (food eval)
 - c1 (v2 eval, before rebase), 4p, 55 ms, 160 games: ORDER=1,FOCUS=1 vs base (same fast build):
   win 28.1% ± 4.9 vs 21.9% ± 4.5, avg place 2.47 vs 2.53. Leaning positive, not conclusive.
 - Rebased on main dfcbadb (v3). Bitboard territory now also computes food_owned, area_even,
