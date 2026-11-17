@@ -40,3 +40,7 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
   Live ad0c1582 t4: v2 (2 opps searched) calls the centre move a proven loss (two opponents ganging up)
   and goes to the edge; opp1 goes centre. Rebased on main (v3). Queued: royale v3 vs food off (60, seed 11000),
   royale v3+hunger90/w_health3 vs v3 (60), after con walls test.
+- 06:30 Seed 8000 (240 games, base v2+v3 food): walls 28.4/21.6 (place +0.02), walls+opp1 28.2/21.8 (+0.12),
+  opp1 22.4/27.6 (-0.05, drop). Duel confirm seed 9000 (60 games, v3 base): DUEL_OPP_RADIUS=30 85.0/15.0, +0.70.
+  Comment 3 posted (ship DUEL_OPP_RADIUS=30, CON_WALLS=1). Added W_RING_AREA/W_RING_HEAD/RING_K (Royale ring
+  eval). Running royale (60 games, seed 12000, base v3+duel radius): ring 5/50, W_HAZARD_AREA=8.
