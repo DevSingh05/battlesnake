@@ -55,9 +55,11 @@ pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
     territory_ex(ctx, st, walls, None)
 }
 
-/// Like `territory_opt`, optionally also computing `food_d0` (see Territory) with the given
-/// penalty for food that we do not own.
-pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food_contest: Option<i32>) -> Territory {
+/// Like `territory_opt`, optionally also computing `food_d0` (see Territory). `food` =
+/// (penalty for food that we do not own, hazard-aware flag). With the flag set, food_d0 is the
+/// health it costs to reach the food (1 per step plus hazard damage on hazard cells; stepping
+/// onto the food cell itself takes no hazard damage, as in the rules).
+pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food: Option<(i32, bool)>) -> Territory {
     let cells = ctx.cells();
     let n = st.snakes.len();
     // free_at[c]: number of moves after which the cell is free (0 = free now).
@@ -168,11 +170,13 @@ pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food_contest: Option<i32
             }
         }
     }
-    if let Some(pen) = food_contest {
+    if let Some((pen, hz)) = food {
         t.food_d0 = if st.food.is_empty() {
             0
         } else if !st.snakes[0].alive {
             999
+        } else if hz && ctx.hazard_damage > 0 {
+            food_health_cost(ctx, st, &free_at, &owner, pen)
         } else {
             // Solo BFS from our head, same body timing as above, ignoring other heads.
             let mut sd = [u16::MAX; crate::board::MAX_CELLS];
@@ -210,6 +214,55 @@ pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food_contest: Option<i32
         };
     }
     t
+}
+
+/// Cheapest health cost for snake 0 to reach any food (Dijkstra; body timing by step count),
+/// plus `pen` when the food is not in our territory. 999 if unreachable.
+fn food_health_cost(ctx: &Ctx, st: &State, free_at: &[u16], owner: &[u8], pen: i32) -> i32 {
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+    let mut is_food = [false; crate::board::MAX_CELLS];
+    for &f in &st.food {
+        is_food[f as usize] = true;
+    }
+    let mut best_cost = [i32::MAX; crate::board::MAX_CELLS];
+    let h = st.snakes[0].head();
+    best_cost[h as usize] = 0;
+    let mut heap = BinaryHeap::new();
+    heap.push(Reverse((0i32, 0u16, h)));
+    let mut best = 999i32;
+    while let Some(Reverse((cost, steps, c))) = heap.pop() {
+        if cost > best_cost[c as usize] || cost >= best {
+            continue;
+        }
+        if is_food[c as usize] && steps > 0 {
+            let v = cost + if owner[c as usize] == 0 { 0 } else { pen };
+            best = best.min(v);
+            continue;
+        }
+        let ns = steps + 1;
+        for dir in DIRS {
+            if let Some(nc) = ctx.step(c, dir) {
+                let ni = nc as usize;
+                if free_at[ni] > ns {
+                    continue;
+                }
+                let mut step_cost = 1;
+                if !is_food[ni] {
+                    step_cost += ctx.hazard[ni] as i32 * ctx.hazard_damage;
+                    if ctx.ring_damage != 0 && ctx.ring[ni] != 0 && st.turn + ns as i32 >= ctx.ring_turn {
+                        step_cost += ctx.ring_damage;
+                    }
+                }
+                let nc_cost = cost + step_cost;
+                if nc_cost < best_cost[ni] {
+                    best_cost[ni] = nc_cost;
+                    heap.push(Reverse((nc_cost, ns, nc)));
+                }
+            }
+        }
+    }
+    best
 }
 
 /// Cells snake `i` can reach on its own (time-aware: a body cell opens once that segment
@@ -268,7 +321,8 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     if alive_opp == 0 && st.snakes.len() > 1 {
         return WIN;
     }
-    let food_contest = if p.food_mode == 1 && ctx.mode != Mode::Constrictor { Some(p.food_contest) } else { None };
+    let food_contest =
+        if p.food_mode == 1 && ctx.mode != Mode::Constrictor { Some((p.food_contest, p.food_hazard_cost != 0)) } else { None };
     let t = territory_ex(ctx, st, p.con_walls != 0 && ctx.mode == Mode::Constrictor, food_contest);
     let my_area = t.parity_area(0, p.parity_pct);
     let mut max_opp_area = 0;

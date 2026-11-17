@@ -88,6 +88,11 @@ pub struct Params {
     pub eat_decay_pct: i32,
     /// Weight on (tails in our territory) - (max tails in an opponent's territory).
     pub w_tail_ctrl: i32,
+    /// FOOD_MODE=1 only: food distance = health cost (hazard steps cost hazard damage too).
+    pub food_hazard_cost: i32,
+    /// Royale overrides for food_mode / eat_bonus (-1 = inherit).
+    pub royale_food_mode: i32,
+    pub royale_eat_bonus: i32,
 }
 
 impl Default for Params {
@@ -145,6 +150,9 @@ impl Default for Params {
             eat_bonus: 0,
             eat_decay_pct: 85,
             w_tail_ctrl: 0,
+            food_hazard_cost: 0,
+            royale_food_mode: -1,
+            royale_eat_bonus: -1,
         }
     }
 }
@@ -167,6 +175,14 @@ impl Params {
             }
             if self.royale_w_health >= 0 {
                 q.w_health = self.royale_w_health;
+                changed = true;
+            }
+            if self.royale_food_mode >= 0 {
+                q.food_mode = self.royale_food_mode;
+                changed = true;
+            }
+            if self.royale_eat_bonus >= 0 {
+                q.eat_bonus = self.royale_eat_bonus;
                 changed = true;
             }
         }
@@ -209,7 +225,8 @@ impl Params {
             len_lead_target, w_head_danger,
             w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
             duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
-            food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl
+            food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
+            food_hazard_cost, royale_food_mode, royale_eat_bonus
         );
         p
     }

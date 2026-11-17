@@ -16,11 +16,11 @@ fn food_distance_counts_contested_food_and_empty_board() {
     let opp = snake(&c, &[(9, 0), (9, 1), (9, 2)]);
     // Food right next to the opponent: theirs, 9 steps from us.
     let st = State { turn: 5, snakes: vec![me.clone(), opp.clone()], food: vec![c.idx(10, 0)] };
-    let t = territory_ex(&c, &st, false, Some(3));
+    let t = territory_ex(&c, &st, false, Some((3, false)));
     assert_eq!(t.food_dist[0], 999, "old term sees no owned food");
     assert_eq!(t.food_d0, 10 + 3);
     let st2 = State { turn: 5, snakes: vec![me, opp], food: vec![] };
-    assert_eq!(territory_ex(&c, &st2, false, Some(3)).food_d0, 0);
+    assert_eq!(territory_ex(&c, &st2, false, Some((3, false))).food_d0, 0);
 }
 
 #[test]
