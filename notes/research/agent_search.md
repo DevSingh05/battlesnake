@@ -55,3 +55,15 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
   search itself stops on time; live overshoots are from outside the search (scheduling / load).
 - Queue restarted at --ms 55 (live is now ~200 ms compute): c1 ORDER+FOCUS vs base (same build),
   c2 ORDER+FOCUS vs TIME_PCT=29 (base at about v2's speed), c3 ORDER vs base, c4 EXT=2 duel.
+
+## 06:01 results so far, rebased on main v3 (food eval)
+- c1 (v2 eval, before rebase), 4p, 55 ms, 160 games: ORDER=1,FOCUS=1 vs base (same fast build):
+  win 28.1% ± 4.9 vs 21.9% ± 4.5, avg place 2.47 vs 2.53. Leaning positive, not conclusive.
+- Rebased on main dfcbadb (v3). Bitboard territory now also computes food_owned, area_even,
+  tails_owned and food_d0 (solo BFS) exactly; tests/fast.rs checks all fields vs the scalar BFS.
+  Eat-bonus ported to the make/unmake search.
+- Bench with v3 settings (FOOD_MODE=1,EAT_BONUS=30), 200 ms: main v3 6.60 depth / 0.67 M nodes/s
+  (max move 211 ms); this branch 7.80 / 3.37 M (max 200.0 ms); +ORDER 8.74; +ORDER+FOCUS 9.98.
+  Fixed depth 6: same move as main v3 on all 117 positions, 4.6x faster.
+- Queue3 (jobs 3, 55 ms): d2 ORDER+FOCUS vs v3 at main's speed (TIME_PCT=20); d1 ORDER+FOCUS vs
+  base (same build); d3 ORDER vs base; d4 duel ORDER vs TIME_PCT=20.
