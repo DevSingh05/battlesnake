@@ -85,3 +85,8 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
 - Reading: 5x speed (+1.2 ply) plus ordering (+1 ply) plus focus does not change 4p self-play results
   at this eval. Depth is not what limits the bot right now; the speed is still useful headroom
   (eval terms, MCTS) and the search now always returns on time.
+
+## 09:45 e2: ORDER+FOCUS vs base at equal speed: neutral
+- e2 (4p, 50 ms, 240 games, v3 eval, both full speed): win 25.0% vs 25.0%, avg place 2.53 vs 2.47,
+  paired place diff -0.062 ± 0.154. With c1 (v2 eval, +0.06 place) the focus/ordering effect is
+  within noise either way. Not recommended as a default yet.
