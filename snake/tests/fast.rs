@@ -91,7 +91,7 @@ fn bitboard_territory_matches_scalar() {
             }
             for (walls, fc) in [(false, None), (true, None), (false, Some(3)), (false, Some(0)), (true, Some(5))] {
                 let a = territory_bb(ctx, st, walls, fc);
-                let b = territory_scalar(ctx, st, walls, fc);
+                let b = territory_scalar(ctx, st, walls, fc.map(|p| (p, false)));
                 let eq = a.area == b.area
                     && a.food_dist == b.food_dist
                     && a.hazard_area == b.hazard_area
