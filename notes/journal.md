@@ -70,3 +70,10 @@
   modes: Constrictor confirm + Royale W_RING_AREA not finished; search: ENGINE=1/ORDER/FOCUS 4p result not reported).
 - v3 stays live (server + watchdog + tunnel keep running). Open problems: Royale late-game safe-zone losses,
   1v1 endgames short on length, tunnel drops (~3/hour), Oracle needs the user's sign-in.
+
+## 2026-11-17 07:29
+- Ratings: Standard 46.4 (**rank #40 of ~74**), Royale 27.7, Constrictor 18.6, Duels 11.5; overall 75.4% (rating = mu-3sigma,
+  still climbing as sigma shrinks). Arena: 10 timeouts in the last 5465 moves.
+- Royale late losses continue (32307e1a t148: 1v1 vs longer snake, starved). Modes agent on the safe-zone term.
+- Eval agent finished (report merged d3e37f3); its queue runner keeps going ~3 h. Running my duel-len confirm
+  (160 duels, ms 40, seed 50000).
