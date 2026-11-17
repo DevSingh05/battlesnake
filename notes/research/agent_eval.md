@@ -27,3 +27,15 @@ for every batch are in notes/research/tune_log.csv (written by tools/tune.py).
 - FOOD_MODE=1,EAT_BONUS=30, 4p: seed 1000 (100 g, ms 20) diff +0.34 ±0.24, win 32.0/18.0%;
   seed 50000 (160 g, ms 20) diff +0.316 ±0.198, win 29.7/20.3%, place 2.34/2.66. Confirmed on 2 seeds.
   Sent to main. Duel confirm, ms-40 spot check, eat-only ablation queued.
+
+## 2026-11-17 06:00
+- Merged main (v3 live = FOOD_MODE=1,EAT_BONUS=30). New base for tests = that.
+- Added FOOD_HAZARD_COST (FOOD_MODE=1 only: food distance = health cost via Dijkstra, hazard steps
+  cost hazard damage (+ ring damage), stepping onto food takes none) and ROYALE_FOOD_MODE /
+  ROYALE_EAT_BONUS overrides in Params::for_game (-1 = inherit). New bin `replay` re-searches logged
+  live positions (BOARD=1 prints the board).
+- Live Royale losses re-searched (200 ms): 76216845 t165-175 and 1a814699 t125-143 pick the same
+  moves with and without FOOD_HAZARD_COST (and with HUNGER_HEALTH=90). Both are positional: the
+  opponent cuts us off inside the shrinking zone (scores already -3000 / proven loss at depth 8-10),
+  and we are pushed into hazard with high health. The food term is not what loses these.
+- Royale arena batches for FOOD_HAZARD_COST and ROYALE_FOOD_MODE=0 queued.

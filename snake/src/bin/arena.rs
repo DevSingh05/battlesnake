@@ -52,7 +52,8 @@ fn set_param(p: &mut Params, k: &str, v: &str) {
        len_lead_target, w_head_danger,
        w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
        duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
-       food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl);
+       food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
+       food_hazard_cost, royale_food_mode, royale_eat_bonus);
 }
 
 fn perspective(st: &State, i: usize) -> State {

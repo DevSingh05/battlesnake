@@ -27,13 +27,15 @@ FIELDS = ["time", "label", "cand", "base", "players", "games", "ms", "seed", "ca
           "cand_place", "base_win", "base_place", "diff", "diff_ci", "secs"]
 
 
-def run_match(cand, base="", games=160, players=4, ms=40, seed=1000, jobs=2, early=True, label=""):
+def run_match(cand, base="", games=160, players=4, ms=40, seed=1000, jobs=2, early=True, label="", mode="standard"):
     # Shared machine: at most 2 jobs, low priority.
     cmd = ["nice", "-n", "10", ARENA, "--games", str(games), "--jobs", str(min(jobs, 2)), "--ms", str(ms),
-           "--players", str(players), "--seed", str(seed), "--early-stop", "1" if early else "0",
+           "--players", str(players), "--seed", str(seed), "--early-stop", "1" if early else "0", "--mode", mode,
            "--bot", "cand:" + cand, "--bot", "base:" + base]
     out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
     res = {"cand": cand, "base": base, "games": games, "players": players, "ms": ms, "seed": seed}
+    if mode != "standard":
+        label = f"{label} [{mode}]"
     for line in out.splitlines():
         m = re.match(r"(\S+)\s+seats=(\d+)\s+win%=\s*([\d.]+) ±\s*([\d.]+)\s+avg_place=([\d.]+)", line)
         if m:
@@ -75,7 +77,7 @@ def fmt_kv(d):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["match", "sweep", "confirm", "spsa"])
+    ap.add_argument("cmd", choices=["match", "sweep", "confirm", "spsa"])
     ap.add_argument("--cand", default="")
     ap.add_argument("--base", default="")
     ap.add_argument("--param")
@@ -88,16 +90,17 @@ def main():
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--no-early", action="store_true")
     ap.add_argument("--label", default="")
+    ap.add_argument("--mode", default="standard")
     a = ap.parse_args()
     early = not a.no_early
-    common = dict(games=a.games, ms=a.ms, seed=a.seed, early=early)
+    common = dict(games=a.games, ms=a.ms, seed=a.seed, early=early, mode=a.mode)
 
-    if a.mode == "match":
+    if a.cmd == "match":
         run_match(a.cand, a.base, players=a.players, label=a.label or "match", **common)
-    elif a.mode == "confirm":
+    elif a.cmd == "confirm":
         for players in (4, 2):
             run_match(a.cand, a.base, players=players, label=a.label or "confirm", **common)
-    elif a.mode == "sweep":
+    elif a.cmd == "sweep":
         extra = parse_kv(a.cand)
         rows = []
         for v in a.values.split(","):
@@ -109,7 +112,7 @@ def main():
         for v, r in rows:
             print(f"  {a.param}={v:>6}: diff {r.get('diff', 0):+.3f} ±{r.get('diff_ci', 0):.3f}  "
                   f"win {r.get('cand_win', 0):.1f}%  place {r.get('cand_place', 0):.2f}")
-    elif a.mode == "spsa":
+    elif a.cmd == "spsa":
         # theta: name -> value, with perturbation step. Each iteration plays theta+d*step vs
         # theta-d*step and moves theta along the measured placement gradient.
         spec = [x.split("=") for x in a.params.split(",")]
@@ -121,7 +124,7 @@ def main():
             plus = {k: str(int(round(theta[k] + delta[k] * step[k]))) for k in theta}
             minus = {k: str(int(round(theta[k] - delta[k] * step[k]))) for k in theta}
             r = run_match(fmt_kv(plus), fmt_kv(minus), players=a.players, label=f"spsa it{it}",
-                          games=a.games, ms=a.ms, seed=a.seed + 1000 * it, early=early)
+                          games=a.games, ms=a.ms, seed=a.seed + 1000 * it, early=early, mode=a.mode)
             g = r.get("diff", 0.0)
             lr = 1.0 / (1 + it / 10) ** 0.6
             for k in theta:
