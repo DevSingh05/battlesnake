@@ -48,3 +48,10 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
 - Bench (117 positions, 280 ms; arena batch running in parallel, so absolute numbers are a bit low):
   main v2: avg depth 7.07, 0.86 M nodes/s. This branch, default params: 7.76 / 2.4 M.
   ORDER=1: 9.04 / 3.6 M. Fixed depth 6: same move on all 117 positions as main, 3.5x faster.
+
+## 04:32 deadline
+- Clock checked every 64 nodes at every max node (leaves included; before: every 256th node and only at
+  interior nodes). Bench at 200 ms with ORDER+FOCUS: max move time 200.0 ms over 117 positions, so the
+  search itself stops on time; live overshoots are from outside the search (scheduling / load).
+- Queue restarted at --ms 55 (live is now ~200 ms compute): c1 ORDER+FOCUS vs base (same build),
+  c2 ORDER+FOCUS vs TIME_PCT=29 (base at about v2's speed), c3 ORDER vs base, c4 EXT=2 duel.
