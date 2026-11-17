@@ -36,3 +36,7 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
   own comment 2 by id. Lesson: never use --edit-last on the shared board.
 - Royale live losses 1a814699 / 76216845 probed (t127-133, t166-172): moves forced, alternatives proven
   losses; the longer opponent held the safe zone. Hunger/w_health variants do not change those moves.
+- 05:45 Constrictor v2+CON_MAX_OPP_SEARCH=1 vs v2, 240 games seed 7000: 26.2/2.34 vs 23.8/2.48 (small +).
+  Live ad0c1582 t4: v2 (2 opps searched) calls the centre move a proven loss (two opponents ganging up)
+  and goes to the edge; opp1 goes centre. Rebased on main (v3). Queued: royale v3 vs food off (60, seed 11000),
+  royale v3+hunger90/w_health3 vs v3 (60), after con walls test.
