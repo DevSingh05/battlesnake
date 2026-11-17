@@ -90,3 +90,9 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
 - e2 (4p, 50 ms, 240 games, v3 eval, both full speed): win 25.0% vs 25.0%, avg place 2.53 vs 2.47,
   paired place diff -0.062 ± 0.154. With c1 (v2 eval, +0.06 place) the focus/ordering effect is
   within noise either way. Not recommended as a default yet.
+
+## 10:05 rebased on main f31522c (v5)
+- Rebased; duel_draw merged into the make/unmake search. Fixed depth 6 with v5 settings
+  (FOOD_MODE=1,EAT_BONUS=30,DUEL_OPP_RADIUS=30): same move as main on all 117 positions, 4.6x faster.
+- Queue6 (duels, 50 ms, 240 games each, v5 base): g1 speed only (default params) vs TIME_PCT=20,
+  g2 ORDER vs base at equal speed.
