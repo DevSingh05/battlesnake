@@ -30,3 +30,9 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
   280 ms) at t8: v2 picks left (depth 5); v2+CON_MAX_OPP_SEARCH=1 picks up (depth 10); walls+opp1 also up.
   Eval margins are tiny (up -1258 vs left -1259). Paused royale chain (SIGSTOP on its shell) after duel;
   testing CON_MAX_OPP_SEARCH=1 and CON_WALLS=1 on top of v2 (240 games, seed 7000).
+- 05:35 DUEL: DUEL_OPP_RADIUS=30 vs base, 120 games: 85.8% vs 14.2% (place 1.14/1.86). Huge; confirming.
+  Royale chain killed (base changes with v3). Board: by mistake my gh --edit-last overwrote the eval agent's
+  newest comment (same account); restored it from GitHub's edit history within 30 s, and put my update in my
+  own comment 2 by id. Lesson: never use --edit-last on the shared board.
+- Royale live losses 1a814699 / 76216845 probed (t127-133, t166-172): moves forced, alternatives proven
+  losses; the longer opponent held the safe zone. Hunger/w_health variants do not change those moves.
