@@ -8,8 +8,8 @@ their replays), turn it into small changes, verify each locally against the live
 Learned eval / MCTS stays on the list for when the search + heuristics gains flatten out.
 
 ## Live
-- **v4 live since 8:08 AM 17 Nov** (v3 5:33, v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
-  10 placement games each before it is ranked. Server `variants/v4/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
+- **v5 live since 9:33 AM 17 Nov** (v4 8:08, v3 5:33, v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
+  10 placement games each before it is ranked. Server `variants/v5/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
@@ -27,6 +27,7 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
 ## Builds
 | Build | What | Local result |
 |---|---|---|
+| v5 | v4 + DUEL_OPP_RADIUS=30: in any 1v1 search the opponent at any distance (opp_radius 8 used to drop it) | modes agent: duels 85.8/14.2 (120 g), 85/15 (60 g seed 9000); main vs v4: duels 81.2/18.8 +0.625 ±0.172 (80 g ms 40), 4p 35/15 win +0.294 ±0.290 (80 g) |
 | v4 | v3 + duel length drive (DUEL_LEN_CAP=10, DUEL_W_LEN=80, DUEL_LEN_LEAD_TARGET=4) only in games that START with 2 snakes (new DUEL_ONLY_2P=1, server-side) | Duels: 64/36 (agent, seed 1000, ms 20), 58.8/41.2 +0.175 ±0.153 (main, 160 g, ms 40, seed 50000). In 4p it was -0.25 ±0.28 (60 g), hence Duels-only |
 | v3 | v2 + eat-early food eval: FOOD_MODE=1 (own distance to food, contested +3, empty board neutral in search) + EAT_BONUS=30 (decay 0.85/ply) | 4p: +0.34 / +0.32 paired place at ms 20 (agent, 2 seeds); ms 50 seed 77000: 31.9/18.1 win%, +0.29 ±0.28 (main). Duels ~neutral |
 | v2 | v1 + rules fixes (Royale detected by map, constrictor grow order, 32 rule tests) + main.rs latency margin/panic fallback; Constrictor: CON_NO_TRAPPED=1, CON_W_OPP_AREA=10, CON_W_OPP_AREA_SUM=3 (set in variants/v2/snake launcher) | Constrictor 4p vs base: 29.4/20.6 win% (240 g, agent) and 29.6/20.4 (60 g, seed 9100, main); other modes = v1 behaviour |

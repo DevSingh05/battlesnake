@@ -88,3 +88,11 @@
   longer (32 vs 22, 25 vs 17). Late 4p length is now the most common Standard loss. TODO when CPU frees: re-run the 4p check
   of the duel length settings with more games (60-game result -0.25 ±0.28 was not significant).
 - Eval queue: v3 food confirmed in duels on a third seed (+0.175 ±0.136, 200 g). 4p W_FOOD_DIST=16 +0.125 ±0.226 (1 seed).
+
+## 2026-11-17 09:33
+- **v5 live 09:33** (safe switch). DUEL_OPP_RADIUS=30: with one opponent left, opp_radius 8 meant a far opponent was not
+  searched at all. Found by the modes agent at ~05:35 and posted (board comment 3); I missed it because I filtered the board
+  by time and author text. Lesson: read agent notes files every cycle, not only the board.
+  Rechecks vs v4: duels +0.625 ±0.172 (81/19), 4p +0.294 ±0.290 (35/15 win). Likely cause of several "out-grown in 1v1"
+  Standard losses and the 90973dcc Royale loss (opponent 8-10 away).
+- Eval queue: 4p PARITY_PCT=50 +0.235 ±0.253, W_OPP_AREA=8 -0.255 (1 seed each). Bigger 4p duel-length tests queued.
