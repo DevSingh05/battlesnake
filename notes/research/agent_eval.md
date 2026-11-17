@@ -56,3 +56,8 @@ for every batch are in notes/research/tune_log.csv (written by tools/tune.py).
   (root-level for_game, 2 alive), DUEL_DRAW + DUEL_DRAW_SCORE (mutual elimination in a 1v1 search
   scores DUEL_DRAW_SCORE instead of LOSS). With DUEL_DRAW_SCORE=0 the replay contests the centre
   food at t3-5. Duel screens queued.
+- Duel vs v3: EAT_BONUS=60 +0.100 ±0.196; DUEL_DRAW_SCORE=0 seed 1000 +0.240 ±0.191 but seed 50000
+  (160 g) +0.050 ±0.155, so not confirmed; DUEL_DRAW_SCORE=-150 -0.020 ±0.197.
+- Live 4p loss 09370921: SmartyRat out-grew us from turn 20 on (21 vs 15 at t191); live search depth
+  in 4p is only 4-6 at ~200 ms. Length screens (LEN_CAP=8,LEN_LEAD_TARGET=4; duel-only caps) queued.
+- Duel vs v3: DUEL_LEN_CAP=10,DUEL_W_LEN=80,DUEL_LEN_LEAD_TARGET=4 seed 1000 (100 g) +0.280 ±0.189, win 64/36%. Confirm on seed 50000 queued (work/queue.txt, runner work/runner.sh, results in work/run.log + notes/research/tune_log.csv).
