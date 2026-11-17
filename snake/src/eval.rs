@@ -20,6 +20,11 @@ pub struct Territory {
 /// Multi-source BFS. Cells reached first by exactly one snake belong to it; ties go to
 /// the strictly longer snake, otherwise nobody.
 pub fn territory(ctx: &Ctx, st: &State) -> Territory {
+    territory_opt(ctx, st, false)
+}
+
+/// walls = true: body cells never free up (constrictor, where every tail stays put).
+pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
     let cells = ctx.cells();
     let n = st.snakes.len();
     // free_at[c]: number of moves after which the cell is free (0 = free now).
@@ -30,7 +35,7 @@ pub fn territory(ctx: &Ctx, st: &State) -> Territory {
         }
         let l = s.body.len();
         for (k, &c) in s.body.iter().enumerate() {
-            let t = (l - k) as u16;
+            let t = if walls { u16::MAX } else { (l - k) as u16 };
             if t > free_at[c as usize] {
                 free_at[c as usize] = t;
             }
@@ -121,7 +126,7 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     if alive_opp == 0 && st.snakes.len() > 1 {
         return WIN;
     }
-    let t = territory(ctx, st);
+    let t = territory_opt(ctx, st, p.con_walls != 0 && ctx.mode == Mode::Constrictor);
     let my_area = t.area[0];
     let mut max_opp_area = 0;
     let mut max_opp_len = 0i32;

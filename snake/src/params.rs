@@ -29,6 +29,13 @@ pub struct Params {
     /// Hard cap on search time in ms (0 = none).
     pub max_think_ms: u64,
     pub max_depth: u32,
+    /// Royale: extra damage per turn on the border ring of the safe zone once the next shrink
+    /// turn is reached inside search (0 = off; ~4 = expected 14/4 for one random side).
+    pub ring_damage: i32,
+    /// Constrictor: territory BFS treats every body cell as a permanent wall (tails never move).
+    pub con_walls: i32,
+    /// 1v1 (two snakes alive): override for opp_radius (0 = no override).
+    pub duel_opp_radius: i32,
 }
 
 impl Default for Params {
@@ -55,6 +62,9 @@ impl Default for Params {
             latency_ms: 150,
             max_think_ms: 0,
             max_depth: 40,
+            ring_damage: 0,
+            con_walls: 0,
+            duel_opp_radius: 0,
         }
     }
 }
@@ -76,7 +86,7 @@ impl Params {
             w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
             len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-            latency_ms, max_think_ms, max_depth
+            latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius
         );
         p
     }

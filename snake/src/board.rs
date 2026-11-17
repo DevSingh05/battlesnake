@@ -1,6 +1,7 @@
 //! Fast internal game state and an exact port of the official rules
-//! (reference/rules/standard.go, constrictor.go). Royale hazard shrinking is
-//! not simulated inside search (hazards are treated as static).
+//! (reference/rules/standard.go, constrictor.go). Hazards are static inside search,
+//! except for the optional Royale "next shrink ring" (see `Ctx::ring_damage`).
+//! Rule tests ported from the Go engine live in tests/rules.rs.
 
 use crate::api::{Coord, GameState};
 
@@ -55,9 +56,68 @@ pub struct Ctx {
     pub hazard_damage: i32,
     /// Number of hazard entries stacked on each cell (damage applies per entry).
     pub hazard: Vec<u8>,
+    /// Royale: turns between shrinks (0 = no shrinking known).
+    pub shrink_every: i32,
+    /// Royale shrink look-ahead (off when ring_damage == 0): from turn `ring_turn` on, cells with
+    /// ring[c] = 1 (the border of the current safe zone) take `ring_damage` extra damage per turn.
+    /// The real shrink hits one random side for full damage; this spreads the expected damage.
+    pub ring: Vec<u8>,
+    pub ring_damage: i32,
+    pub ring_turn: i32,
 }
 
 impl Ctx {
+    pub fn new(w: i32, h: i32, mode: Mode) -> Ctx {
+        Ctx {
+            w,
+            h,
+            mode,
+            hazard_damage: 0,
+            hazard: vec![0; (w * h) as usize],
+            shrink_every: 0,
+            ring: vec![0; (w * h) as usize],
+            ring_damage: 0,
+            ring_turn: i32::MAX,
+        }
+    }
+
+    /// Mark the border of the current non-hazard rectangle as the next-shrink ring and enable
+    /// ring damage from the next shrink turn after `turn`. No-op unless shrink_every > 0.
+    pub fn set_shrink_ring(&mut self, turn: i32, damage: i32) {
+        if self.shrink_every <= 0 || damage == 0 {
+            return;
+        }
+        let (mut x0, mut x1, mut y0, mut y1) = (self.w, -1, self.h, -1);
+        for y in 0..self.h {
+            for x in 0..self.w {
+                if self.hazard[self.idx(x, y) as usize] == 0 {
+                    x0 = x0.min(x);
+                    x1 = x1.max(x);
+                    y0 = y0.min(y);
+                    y1 = y1.max(y);
+                }
+            }
+        }
+        if x1 < 0 {
+            return;
+        }
+        for v in self.ring.iter_mut() {
+            *v = 0;
+        }
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                if x == x0 || x == x1 || y == y0 || y == y1 {
+                    let i = self.idx(x, y) as usize;
+                    if self.hazard[i] == 0 {
+                        self.ring[i] = 1;
+                    }
+                }
+            }
+        }
+        self.ring_damage = damage;
+        self.ring_turn = (turn / self.shrink_every + 1) * self.shrink_every;
+    }
+
     #[inline]
     pub fn cells(&self) -> usize {
         (self.w * self.h) as usize
@@ -130,20 +190,21 @@ impl State {
         let w = gs.board.width;
         let h = gs.board.height;
         let name = gs.game.ruleset.name.to_lowercase();
+        let map = gs.game.map.to_lowercase();
+        // The arena sends Royale as ruleset "standard" + map "royale" (checked on live games).
         let mode = if name.contains("constrictor") {
             Mode::Constrictor
-        } else if name.contains("royale") {
+        } else if name.contains("royale") || map == "royale" {
             Mode::Royale
         } else {
             Mode::Standard
         };
-        let mut ctx = Ctx {
-            w,
-            h,
-            mode,
-            hazard_damage: gs.game.ruleset.settings.hazard_damage_per_turn,
-            hazard: vec![0; (w * h) as usize],
-        };
+        let mut ctx = Ctx::new(w, h, mode);
+        ctx.hazard_damage = gs.game.ruleset.settings.hazard_damage_per_turn;
+        if mode == Mode::Royale {
+            let n = gs.game.ruleset.settings.royale.shrink_every_n_turns;
+            ctx.shrink_every = if n > 0 { n } else { 25 };
+        }
         if ctx.hazard_damage == 0 && !gs.board.hazards.is_empty() {
             ctx.hazard_damage = 14;
         }
@@ -175,13 +236,32 @@ impl State {
     }
 
     /// Apply one simultaneous turn. `moves[i]` is the move for snake i (ignored if dead).
-    /// Mirrors the official pipeline: move, starvation, hazard damage, feed, eliminate,
-    /// then constrictor growth. No random food spawning (search is deterministic).
+    /// Mirrors the official pipeline: move, starvation, hazard damage, feed, [constrictor grow],
+    /// eliminate. Constrictor growth runs before elimination as on the arena (its stages are
+    /// feed_snakes -> modify_snakes.always_grow -> elimination); the Go repo runs it after, which
+    /// gives the same survivors. No random food spawning (search is deterministic).
     pub fn advance(&mut self, ctx: &Ctx, moves: &[Dir]) {
-        let n = self.snakes.len();
-        // Movement. Off-board heads are eliminated immediately (we cannot encode them).
+        let oob = self.move_stage(ctx, moves);
+        self.damage_stage(ctx, &oob);
+        self.feed_stage(&oob);
+        let mut dead = [false; 16];
+        for i in 0..self.snakes.len() {
+            let s = &self.snakes[i];
+            if s.alive && (oob[i] || s.health <= 0) {
+                dead[i] = true;
+            }
+        }
+        if ctx.mode == Mode::Constrictor {
+            self.grow_stage(&dead);
+        }
+        self.eliminate_stage(&mut dead);
+        self.turn += 1;
+    }
+
+    /// Movement. Off-board heads are flagged (we cannot encode them); that body is left as is.
+    pub fn move_stage(&mut self, ctx: &Ctx, moves: &[Dir]) -> [bool; 16] {
         let mut oob = [false; 16];
-        for i in 0..n {
+        for i in 0..self.snakes.len() {
             let s = &mut self.snakes[i];
             if !s.alive {
                 continue;
@@ -191,56 +271,85 @@ impl State {
                     s.body.pop();
                     s.body.insert(0, nh);
                 }
-                None => {
-                    oob[i] = true;
-                }
+                None => oob[i] = true,
             }
         }
-        // Starvation + hazard damage.
-        for i in 0..n {
+        oob
+    }
+
+    /// Starvation (-1), then hazard damage once per stacked hazard entry unless food is on the
+    /// cell, clamped to 0..=100 (negative damage heals, as in the Go engine).
+    pub fn damage_stage(&mut self, ctx: &Ctx, oob: &[bool; 16]) {
+        for i in 0..self.snakes.len() {
             let s = &mut self.snakes[i];
             if !s.alive || oob[i] {
                 continue;
             }
             s.health -= 1;
-            let hz = ctx.hazard[s.body[0] as usize] as i32;
-            if hz > 0 && ctx.hazard_damage > 0 && !self.food.contains(&s.body[0]) {
-                s.health = (s.health - hz * ctx.hazard_damage).clamp(0, MAX_HEALTH);
+            let h = s.body[0] as usize;
+            let mut dmg = ctx.hazard[h] as i32 * ctx.hazard_damage;
+            if ctx.ring_damage != 0 && ctx.ring[h] != 0 && self.turn >= ctx.ring_turn {
+                dmg += ctx.ring_damage;
+            }
+            if dmg != 0 && !self.food.contains(&s.body[0]) {
+                s.health = (s.health - dmg).clamp(0, MAX_HEALTH);
             }
         }
-        // Feeding.
-        if !self.food.is_empty() {
-            let mut eaten = false;
-            let mut k = 0;
-            while k < self.food.len() {
-                let f = self.food[k];
-                let mut hit = false;
-                for i in 0..n {
-                    let s = &mut self.snakes[i];
-                    if s.alive && !oob[i] && s.body[0] == f {
-                        s.health = MAX_HEALTH;
-                        let t = *s.body.last().unwrap();
-                        s.body.push(t);
-                        hit = true;
-                    }
-                }
-                if hit {
-                    self.food.swap_remove(k);
-                    eaten = true;
-                } else {
-                    k += 1;
+    }
+
+    /// Every alive snake whose head is on food eats it (several snakes can share one food):
+    /// health 100, tail duplicated. Eaten food is removed (order of the rest kept).
+    pub fn feed_stage(&mut self, oob: &[bool; 16]) {
+        if self.food.is_empty() {
+            return;
+        }
+        let n = self.snakes.len();
+        let mut k = 0;
+        while k < self.food.len() {
+            let f = self.food[k];
+            let mut hit = false;
+            for i in 0..n {
+                let s = &mut self.snakes[i];
+                if s.alive && !oob[i] && s.body[0] == f {
+                    s.health = MAX_HEALTH;
+                    let t = *s.body.last().unwrap();
+                    s.body.push(t);
+                    hit = true;
                 }
             }
-            let _ = eaten;
+            if hit {
+                self.food.remove(k);
+            } else {
+                k += 1;
+            }
         }
-        // Eliminations (computed against the post-move board, applied together).
-        let mut dead = [false; 16];
-        for i in 0..n {
-            let s = &self.snakes[i];
-            if !s.alive {
+    }
+
+    /// Constrictor: health back to 100, grow unless the tail is already stacked; food removed.
+    /// Snakes already out this turn (hazard / out of bounds) are skipped.
+    pub fn grow_stage(&mut self, dead: &[bool; 16]) {
+        for (i, s) in self.snakes.iter_mut().enumerate() {
+            if !s.alive || dead[i] {
                 continue;
             }
-            if oob[i] || s.health <= 0 {
+            s.health = MAX_HEALTH;
+            let l = s.body.len();
+            if l >= 2 && s.body[l - 1] != s.body[l - 2] {
+                let t = s.body[l - 1];
+                s.body.push(t);
+            }
+        }
+        self.food.clear();
+    }
+
+    /// Elimination on the post-move board. `dead` = snakes already out (out of health / bounds);
+    /// they block nobody. Then self/body collision (any segment except the head), then
+    /// head-to-head (shorter or equal length dies). Collision deaths are applied together.
+    pub fn eliminate_stage(&mut self, dead: &mut [bool; 16]) {
+        let n = self.snakes.len();
+        for i in 0..n {
+            let s = &self.snakes[i];
+            if s.alive && s.health <= 0 {
                 dead[i] = true;
             }
         }
@@ -251,14 +360,13 @@ impl State {
             }
             let h = self.snakes[i].body[0];
             let li = self.snakes[i].len();
-            'outer: for j in 0..n {
+            for j in 0..n {
                 if !self.snakes[j].alive || dead[j] {
                     continue;
                 }
-                let o = &self.snakes[j];
-                if o.body[1..].contains(&h) {
+                if self.snakes[j].body[1..].contains(&h) {
                     coll[i] = true;
-                    break 'outer;
+                    break;
                 }
             }
             if coll[i] {
@@ -279,21 +387,6 @@ impl State {
                 self.snakes[i].alive = false;
             }
         }
-        if ctx.mode == Mode::Constrictor {
-            for s in self.snakes.iter_mut() {
-                if !s.alive {
-                    continue;
-                }
-                s.health = MAX_HEALTH;
-                let l = s.body.len();
-                if l >= 2 && s.body[l - 1] != s.body[l - 2] {
-                    let t = s.body[l - 1];
-                    s.body.push(t);
-                }
-            }
-            self.food.clear();
-        }
-        self.turn += 1;
     }
 
     /// Moves for snake `i` that don't hit a wall, a neck, or a body segment that will

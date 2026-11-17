@@ -10,30 +10,12 @@
 //! shuffled per game. Reports win% and average placement per bot.
 
 use snake::board::{Ctx, Dir, Mode, Snake, State};
+use snake::sim::{royale_hazards, setup, spawn_food, Rng};
 use snake::params::Params;
 use snake::search::choose_move;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-
-struct Rng(u64);
-impl Rng {
-    fn next(&mut self) -> u64 {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        self.0
-    }
-    fn below(&mut self, n: usize) -> usize {
-        (self.next() % n as u64) as usize
-    }
-    fn shuffle<T>(&mut self, v: &mut [T]) {
-        for i in (1..v.len()).rev() {
-            let j = self.below(i + 1);
-            v.swap(i, j);
-        }
-    }
-}
 
 #[derive(Clone)]
 struct Bot {
@@ -64,7 +46,7 @@ fn set_param(p: &mut Params, k: &str, v: &str) {
     s!(w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
        len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
        w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-       latency_ms, max_think_ms, max_depth);
+       latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius);
 }
 
 fn perspective(st: &State, i: usize) -> State {
@@ -82,80 +64,13 @@ fn perspective(st: &State, i: usize) -> State {
     State { turn: st.turn, snakes: out, food: st.food.clone() }
 }
 
-fn setup(ctx: &Ctx, n: usize, rng: &mut Rng) -> State {
-    let w = ctx.w;
-    let (mn, md, mx) = (1, (w - 1) / 2, w - 2);
-    let mut corners = vec![(mn, mn), (mn, mx), (mx, mn), (mx, mx)];
-    let mut cards = vec![(mn, md), (md, mn), (md, mx), (mx, md)];
-    rng.shuffle(&mut corners);
-    rng.shuffle(&mut cards);
-    let starts: Vec<(i32, i32)> = if rng.below(2) == 0 {
-        corners.iter().chain(cards.iter()).copied().collect()
-    } else {
-        cards.iter().chain(corners.iter()).copied().collect()
-    };
-    let mut snakes = Vec::new();
-    for i in 0..n {
-        let c = ctx.idx(starts[i].0, starts[i].1);
-        snakes.push(Snake { body: vec![c, c, c], health: 100, alive: true });
-    }
-    let mut food: Vec<u16> = Vec::new();
-    let center = ((w - 1) / 2, (ctx.h - 1) / 2);
-    if ctx.mode != Mode::Constrictor {
-        if n <= 4 {
-            for s in &snakes {
-                let (hx, hy) = ctx.xy(s.body[0]);
-                let mut opts = vec![];
-                for (px, py) in [(hx - 1, hy - 1), (hx - 1, hy + 1), (hx + 1, hy - 1), (hx + 1, hy + 1)] {
-                    if (px, py) == center || food.contains(&ctx.idx(px, py)) {
-                        continue;
-                    }
-                    let away = (px < hx && hx < center.0) || (center.0 < hx && hx < px) || (py < hy && hy < center.1) || (center.1 < hy && hy < py);
-                    if !away {
-                        continue;
-                    }
-                    if (px == 0 || px == w - 1) && (py == 0 || py == ctx.h - 1) {
-                        continue;
-                    }
-                    opts.push(ctx.idx(px, py));
-                }
-                if !opts.is_empty() {
-                    food.push(opts[rng.below(opts.len())]);
-                }
-            }
-        }
-        food.push(ctx.idx(center.0, center.1));
-    }
-    State { turn: 0, snakes, food }
-}
-
-fn spawn_food(ctx: &Ctx, st: &mut State, rng: &mut Rng, min_food: usize, chance: usize) {
-    if ctx.mode == Mode::Constrictor {
-        return;
-    }
-    let need = if st.food.len() < min_food {
-        min_food - st.food.len()
-    } else if chance > 0 && (100 - rng.below(100)) < chance {
-        1
-    } else {
-        0
-    };
-    if need == 0 {
-        return;
-    }
-    let mut free: Vec<u16> = (0..ctx.cells() as u16)
-        .filter(|c| !st.food.contains(c) && !st.snakes.iter().any(|s| s.alive && s.body.contains(c)))
-        .collect();
-    rng.shuffle(&mut free);
-    for c in free.into_iter().take(need) {
-        st.food.push(c);
-    }
-}
-
-/// Returns the placement (1 = winner) of each seat.
 fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, max_turns: i32) -> Vec<usize> {
     let mut rng = Rng(seed.wrapping_mul(0x9E3779B97F4A7C15) | 1);
     let n = seat_bot.len();
+    let mut ctx = ctx.clone();
+    let ctx = &mut ctx;
+    let mut side_rng = Rng(seed.wrapping_mul(0xD1B54A32D192ED03) | 1);
+    let sides: Vec<u8> = (0..256).map(|_| side_rng.below(4) as u8).collect();
     let mut st = setup(ctx, n, &mut rng);
     let mut death_turn = vec![i32::MAX; n];
     // Last move per seat (a timeout repeats it; we never time out locally).
@@ -177,6 +92,7 @@ fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, ma
             }
         }
         spawn_food(ctx, &mut st, &mut rng, 1, 15);
+        royale_hazards(ctx, st.turn, &sides);
     }
     // Placement: survivors share 1st; then by later death.
     (0..n)
@@ -208,7 +124,9 @@ fn main() {
             "--mode" => {
                 mode = match v.as_str() {
                     "constrictor" => Mode::Constrictor,
-                    _ => Mode::Standard,
+                    "royale" => Mode::Royale,
+                    "standard" => Mode::Standard,
+                    _ => panic!("unknown mode {v}"),
                 }
             }
             "--bot" => bots.push(parse_bot(&v)),
@@ -219,7 +137,13 @@ fn main() {
     if bots.is_empty() {
         bots.push(parse_bot("base:"));
     }
-    let ctx = Ctx { w: size, h: size, mode, hazard_damage: 0, hazard: vec![0; (size * size) as usize] };
+    let mut ctx = Ctx::new(size, size, mode);
+    // Arena settings (checked on live games): damage 14 + shrink every 25 on the royale map,
+    // hazardDamagePerTurn 15 elsewhere (no hazards there).
+    ctx.hazard_damage = if mode == Mode::Royale { 14 } else { 15 };
+    if mode == Mode::Royale {
+        ctx.shrink_every = 25;
+    }
     let nb = bots.len();
     // per bot: games, wins, sum placement, seats
     let stats = Arc::new(Mutex::new(vec![(0usize, 0f64, 0usize); nb]));

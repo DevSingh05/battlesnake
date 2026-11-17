@@ -193,6 +193,25 @@ impl<'a> Searcher<'a> {
 }
 
 pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
+    // Per-game adjustments (all off by default).
+    let ring_ctx;
+    let ctx = if p.ring_damage != 0 && ctx.shrink_every > 0 {
+        let mut c = ctx.clone();
+        c.set_shrink_ring(st.turn, p.ring_damage);
+        ring_ctx = c;
+        &ring_ctx
+    } else {
+        ctx
+    };
+    let duel_p;
+    let p = if p.duel_opp_radius > 0 && st.snakes.iter().filter(|s| s.alive).count() == 2 {
+        let mut q = p.clone();
+        q.opp_radius = p.duel_opp_radius;
+        duel_p = q;
+        &duel_p
+    } else {
+        p
+    };
     let mut s = Searcher { ctx, p, deadline, nodes: 0, aborted: false };
     let (safe, sk) = st.safe_moves(ctx, 0);
     let mut root: Vec<Dir> = if sk > 0 { safe[..sk].to_vec() } else { DIRS.to_vec() };
