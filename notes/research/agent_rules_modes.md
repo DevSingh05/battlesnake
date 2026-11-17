@@ -1,0 +1,28 @@
+# Agent log: rules correctness + modes (Royale / Duels / Constrictor)
+
+Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
+
+- 2026-11-17 03:16 Read STATUS, rules digest, board.rs, search/eval/arena, Go engine (standard.go,
+  constrictor.go, royale.go, board.go, maps/standard.go, maps/royale.go, maps/empty.go, cli play.go).
+- 03:20 Public arena API (arena.battlesnake.com/api/games/<id> and .../move-request?you=&turn=), ~1 req/s:
+  - Standard + Duels: ruleset "standard", map "standard", foodSpawnChance 15, minimumFood 1,
+    hazardDamagePerTurn 15 (no hazards), timeout 500, MaxTurns 5000.
+  - Royale: **ruleset.name = "standard"**, **map = "royale"**, hazardDamagePerTurn 14, shrinkEveryNTurns 25,
+    food 15%/min 1. Hazards at request turn T = floor(T/25) shrinks (verified: T24 0, T25 11, T49 11, T50 22).
+    Side of each shrink comes from the game seed (unknown to us), so only the timing is predictable.
+  - Constrictor: ruleset "constrictor", map "empty" (no food ever), foodSpawnChance 0, minimumFood 0.
+    Arena stage order is feed -> modify_snakes.always_grow -> elimination (Go repo has grow AFTER elimination).
+    Observed: turn0 len3, turn1 len3, turn2 len4, turn3 len5, health always 100.
+- 03:24 board.rs pipeline matched the engine; split into stages. Fixes: from_api detects Royale by map
+  (live Royale games were Mode::Standard), negative hazard damage heals, constrictor grow before eliminate
+  (arena order). Arena: food spawn not adjacent to heads, start food for any n on 11x11, --mode royale with
+  25-turn shrink + damage 14 (15 elsewhere). New sim.rs (setup/food/royale schedule). tests/rules.rs: 31 tests.
+  Params (default off): RING_DAMAGE, CON_WALLS, DUEL_OPP_RADIUS. Commit e18e3af. Board comment 1 posted.
+- 03:25 CPU budget from main: arena batches --jobs 1 under nice -n 10; tests with --test-threads=2.
+- 03:30-04:00 Constrictor 4p, 120 games each, --ms 40, jobs 1 (win% / avg_place, cand vs base):
+  CON_WALLS=1 21.5/2.59 vs 28.5/2.26 (worse); CON_W_OPP_AREA=10,SUM=3 22.4/2.20 vs 27.6/2.50 (mixed);
+  CON_REACH_CAP=20 23.0/2.24 vs 27.0/2.10 (worse); CON_NO_TRAPPED=1 28.8/2.10 vs 21.3/2.26 (better);
+  walls+notrap 25.8/2.42 vs 24.2/2.47 (even). Confirming notrap on 240 more games (seed 5000).
+- 04:25 Confirm (240 games, seed 5000): notrap 26.1/2.12 vs 23.9/2.26; notrap+CON_W_OPP_AREA=10+SUM=3
+  29.4/2.13 vs 20.6/2.59 (best). Live loss 27f34360: trapped penalty dominated root scores. Comment 2 posted.
+  Running: duel DUEL_OPP_RADIUS=30, royale hunger 90/w_health 3, royale RING_DAMAGE=4 (120 games each).

@@ -193,6 +193,24 @@ impl<'a> Searcher<'a> {
 }
 
 pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
+    // Per-game adjustments (all off by default).
+    let ring_ctx;
+    let ctx = if p.ring_damage != 0 && ctx.shrink_every > 0 {
+        let mut c = ctx.clone();
+        c.set_shrink_ring(st.turn, p.ring_damage);
+        ring_ctx = c;
+        &ring_ctx
+    } else {
+        ctx
+    };
+    let duel_p;
+    let p = match p.for_game(ctx.mode, st.alive_count()) {
+        Some(q) => {
+            duel_p = q;
+            &duel_p
+        }
+        None => p,
+    };
     let mut s = Searcher { ctx, p, deadline, nodes: 0, aborted: false };
     let (safe, sk) = st.safe_moves(ctx, 0);
     let mut root: Vec<Dir> = if sk > 0 { safe[..sk].to_vec() } else { DIRS.to_vec() };

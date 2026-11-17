@@ -20,6 +20,11 @@ pub struct Territory {
 /// Multi-source BFS. Cells reached first by exactly one snake belong to it; ties go to
 /// the strictly longer snake, otherwise nobody.
 pub fn territory(ctx: &Ctx, st: &State) -> Territory {
+    territory_opt(ctx, st, false)
+}
+
+/// walls = true: body cells never free up (constrictor, where every tail stays put).
+pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
     let cells = ctx.cells();
     let n = st.snakes.len();
     // free_at[c]: number of moves after which the cell is free (0 = free now).
@@ -30,7 +35,7 @@ pub fn territory(ctx: &Ctx, st: &State) -> Territory {
         }
         let l = s.body.len();
         for (k, &c) in s.body.iter().enumerate() {
-            let t = (l - k) as u16;
+            let t = if walls { u16::MAX } else { (l - k) as u16 };
             if t > free_at[c as usize] {
                 free_at[c as usize] = t;
             }
@@ -121,7 +126,7 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     if alive_opp == 0 && st.snakes.len() > 1 {
         return WIN;
     }
-    let t = territory(ctx, st);
+    let t = territory_opt(ctx, st, p.con_walls != 0 && ctx.mode == Mode::Constrictor);
     let my_area = t.area[0];
     let mut max_opp_area = 0;
     let mut max_opp_len = 0i32;
@@ -143,8 +148,19 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
         score -= p.w_opp_area_sum * sum_opp_area / alive_opp.max(1);
     }
     // Trapped: territory smaller than our length is a slow death.
-    if my_area < my_len {
+    let con = ctx.mode == Mode::Constrictor;
+    if my_area < my_len && !(con && p.con_no_trapped != 0) {
         score -= p.w_trapped * (my_len - my_area);
+    }
+    // Constrictor survival: cells reachable through permanent walls = turns left to live.
+    if con && p.con_reach_cap > 0 {
+        let cap = p.con_reach_cap;
+        score += p.w_con_reach * reach_walls(ctx, st, 0, cap);
+        for (i, s) in st.snakes.iter().enumerate().skip(1) {
+            if s.alive {
+                score += p.w_con_reach_opp * (cap - reach_walls(ctx, st, i, cap));
+            }
+        }
     }
 
     // Length advantage (capped: being a little longer than everyone matters most).
@@ -178,4 +194,40 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
     // Fewer opponents is better.
     score -= p.w_opp_alive * alive_opp;
     score
+}
+
+/// Number of cells snake i can reach (BFS from its head, every body cell a wall, other heads'
+/// neighbourhoods ignored), stopping at cap.
+pub fn reach_walls(ctx: &Ctx, st: &State, i: usize, cap: i32) -> i32 {
+    let mut seen = [false; crate::board::MAX_CELLS];
+    for s in &st.snakes {
+        if s.alive {
+            for &c in &s.body {
+                seen[c as usize] = true;
+            }
+        }
+    }
+    let mut stack: [u16; crate::board::MAX_CELLS] = [0; crate::board::MAX_CELLS];
+    let mut sp = 0;
+    stack[sp] = st.snakes[i].head();
+    sp += 1;
+    let mut n = 0;
+    while sp > 0 {
+        sp -= 1;
+        let c = stack[sp];
+        for d in DIRS {
+            if let Some(nc) = ctx.step(c, d) {
+                if !seen[nc as usize] {
+                    seen[nc as usize] = true;
+                    n += 1;
+                    if n >= cap {
+                        return cap;
+                    }
+                    stack[sp] = nc;
+                    sp += 1;
+                }
+            }
+        }
+    }
+    n
 }
