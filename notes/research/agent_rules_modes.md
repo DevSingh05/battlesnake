@@ -49,3 +49,6 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
   (ring 10/100, RING_K 15, hazard area 8), 120 games seed 13000.
   Constrictor live 1f59305b, 9757c096: t0 'down' from (1,1) corner (tie with left) in 3 of 4 losses; central
   moves become coalition-proven losses by t4-t8. W_CON_CENTER (added, off) does not change those moves.
+- 09:45 CON_ROOT_CENTER=40 vs v4-con (base incl. DUEL_OPP_RADIUS=30), 240 games: seed 14000 +0.225+-0.170,
+  seed 15000 +0.192+-0.162 (confirmed). +CON_WALLS=1 seed 14000 +0.296+-0.162. Board comment 3 edited (by id).
+  Main shipped DUEL_OPP_RADIUS=30 as v5. Running 4p Standard OPP_RADIUS 30 / 12 vs v5 (80 games, seed 16000).
