@@ -278,5 +278,27 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
         depth += 1;
     }
     result.nodes = s.nodes;
+    // Constrictor: among root moves within con_root_center of the best score, take the one that
+    // ends closest to the centre (paranoid search tends to break near-ties toward the edge).
+    if p.con_root_center > 0 && ctx.mode == crate::board::Mode::Constrictor && result.root_scores.len() > 1 {
+        let best = result.root_scores[0].1;
+        if best > crate::eval::LOSS + 1000 {
+            let head = st.snakes[0].head();
+            let cd = |d: Dir| -> i32 {
+                let c = ctx.step(head, d).unwrap_or(head);
+                let (x, y) = ctx.xy(c);
+                (2 * x - (ctx.w - 1)).abs() + (2 * y - (ctx.h - 1)).abs()
+            };
+            let mut pick = result.best;
+            let mut pick_d = cd(pick);
+            for &(d, v) in &result.root_scores {
+                if v >= best - p.con_root_center && cd(d) < pick_d {
+                    pick = d;
+                    pick_d = cd(d);
+                }
+            }
+            result.best = pick;
+        }
+    }
     result
 }
