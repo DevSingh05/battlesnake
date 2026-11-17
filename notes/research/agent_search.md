@@ -77,3 +77,11 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
   eval uses the scalar BFS, everything else the bitboard).
 - Queue5 at 50 ms, jobs 3: e1 400 games ship test (as d2), e2 ORDER+FOCUS vs base same speed,
   e3 duel ORDER vs TIME_PCT=20.
+
+## 08:45 e1 ship test: neutral
+- e1 (4p, 50 ms, 400 games, v3 eval): new = ORDER+FOCUS full speed vs v3live = TIME_PCT=20 (v3's
+  depth): win 26.4% ± 3.1 vs 23.6% ± 2.9, avg place 2.50 vs 2.50, paired place diff -0.007 ± 0.129.
+  Pooled with d2 (600 games): about +0.03 place, i.e. no measurable gain in self-play 4p.
+- Reading: 5x speed (+1.2 ply) plus ordering (+1 ply) plus focus does not change 4p self-play results
+  at this eval. Depth is not what limits the bot right now; the speed is still useful headroom
+  (eval terms, MCTS) and the search now always returns on time.
