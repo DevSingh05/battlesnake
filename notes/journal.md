@@ -27,3 +27,11 @@
 - **v2 deployed 04:15**: merged code, Constrictor overrides via variants/v2/snake launcher. Check: 60 games seed 9100,
   29.6% vs 20.4% win, avg place 2.16 vs 2.63. Switch kills the server for ~20 s (watchdog restart); fine between games.
 - Search agent: bitboard territory + make/unmake = 5.6x nodes/s, but at 60 ms duels deeper paranoid search alone is 50/50.
+
+## 2026-11-17 04:31
+- Arena profile (placement, 5 games each): Standard 29.8 (5/5 won), Royale 21.9 (5/5), Duels 7.9 (5/5),
+  Constrictor 2.8 (2/5). Overall 17 firsts in 20 games. **7 timeouts in 1106 moves**, p50 328 ms, p95 404 ms.
+- Cause: our compute is a steady ~280 ms; the Cloudflare quick tunnel adds 40 ms usually but 120-220 ms on many moves
+  (69 moves reported >= 400 ms, several at 500 = timeout). Not CPU: our_ms stays ~280 on those moves.
+- Fix 04:30: SNAKE_LATENCY_MS=300 in the v2 launcher (compute ~200 ms). Restarted between games. Real fix is the Oracle
+  VM next to the US-EAST engine (no tunnel); still out of A1 capacity (AD-1 retried 04:20).

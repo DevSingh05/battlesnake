@@ -9,7 +9,7 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
 
 ## Live
 - **v2 live since 4:15 AM 17 Nov** (v1 from 3:20 AM) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
-  10 placement games each before it is ranked. Server `variants/v2/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 220 ms),
+  10 placement games each before it is ranked. Server `variants/v2/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
