@@ -44,3 +44,8 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
   opp1 22.4/27.6 (-0.05, drop). Duel confirm seed 9000 (60 games, v3 base): DUEL_OPP_RADIUS=30 85.0/15.0, +0.70.
   Comment 3 posted (ship DUEL_OPP_RADIUS=30, CON_WALLS=1). Added W_RING_AREA/W_RING_HEAD/RING_K (Royale ring
   eval). Running royale (60 games, seed 12000, base v3+duel radius): ring 5/50, W_HAZARD_AREA=8.
+- 08:20 Royale 60 games seed 12000 (base v3+DUEL_OPP_RADIUS=30): W_RING_AREA=5,W_RING_HEAD=50 place -0.03 +-0.34;
+  W_HAZARD_AREA=8 +0.08 +-0.34 (both noise). Probes on 7a28b682/a7b6f403: same moves. Running stronger combo
+  (ring 10/100, RING_K 15, hazard area 8), 120 games seed 13000.
+  Constrictor live 1f59305b, 9757c096: t0 'down' from (1,1) corner (tie with left) in 3 of 4 losses; central
+  moves become coalition-proven losses by t4-t8. W_CON_CENTER (added, off) does not change those moves.
