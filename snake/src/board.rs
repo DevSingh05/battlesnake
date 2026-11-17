@@ -64,7 +64,24 @@ pub struct Ctx {
     pub ring: Vec<u8>,
     pub ring_damage: i32,
     pub ring_turn: i32,
+    /// Search acceleration tables, valid only after `prepare()` (search calls it on its own copy;
+    /// anything that edits `hazard` afterwards must call it again).
+    pub prepared: bool,
+    /// nb[c][d] = neighbour of cell c in direction d (Dir order), or NONE.
+    pub nb: Vec<[u16; 4]>,
+    /// u128 bitboards (boards up to 128 cells): all cells, column 0, column w-1, hazards.
+    pub bb_full: u128,
+    pub bb_col0: u128,
+    pub bb_coll: u128,
+    pub bb_hazard: u128,
+    /// Cells with (x + y) even.
+    pub bb_even: u128,
+    /// Next-shrink ring cells (Royale, see `ring`).
+    pub bb_ring: u128,
 }
+
+/// Off-board marker in `Ctx::nb`.
+pub const NONE: u16 = u16::MAX;
 
 impl Ctx {
     pub fn new(w: i32, h: i32, mode: Mode) -> Ctx {
@@ -78,7 +95,72 @@ impl Ctx {
             ring: vec![0; (w * h) as usize],
             ring_damage: 0,
             ring_turn: i32::MAX,
+            prepared: false,
+            nb: Vec::new(),
+            bb_full: 0,
+            bb_col0: 0,
+            bb_coll: 0,
+            bb_hazard: 0,
+            bb_even: 0,
+            bb_ring: 0,
         }
+    }
+
+    /// Build the neighbour table and bitboards used by the search fast paths.
+    pub fn prepare(&mut self) {
+        let (w, h) = (self.w, self.h);
+        self.nb = vec![[NONE; 4]; (w * h) as usize];
+        let (mut full, mut c0, mut cl, mut hz, mut ev, mut rg) = (0u128, 0u128, 0u128, 0u128, 0u128, 0u128);
+        let small = self.bitboard_ok();
+        for y in 0..h {
+            for x in 0..w {
+                let i = (y * w + x) as usize;
+                for d in DIRS {
+                    if let Some(n) = self.step(i as u16, d) {
+                        self.nb[i][d.idx()] = n;
+                    }
+                }
+                if small {
+                    let b = 1u128 << i;
+                    full |= b;
+                    if x == 0 {
+                        c0 |= b;
+                    }
+                    if x == w - 1 {
+                        cl |= b;
+                    }
+                    if self.hazard[i] > 0 {
+                        hz |= b;
+                    }
+                    if (x + y) & 1 == 0 {
+                        ev |= b;
+                    }
+                    if self.ring[i] > 0 {
+                        rg |= b;
+                    }
+                }
+            }
+        }
+        self.bb_full = full;
+        self.bb_col0 = c0;
+        self.bb_coll = cl;
+        self.bb_hazard = hz;
+        self.bb_even = ev;
+        self.bb_ring = rg;
+        self.prepared = true;
+    }
+
+    /// True when the board fits a u128 bitboard.
+    #[inline]
+    pub fn bitboard_ok(&self) -> bool {
+        self.cells() <= 128
+    }
+
+    /// All cells adjacent to a cell in `f` (needs `prepare()` and a bitboard-sized board).
+    #[inline]
+    pub fn expand(&self, f: u128) -> u128 {
+        let w = self.w as u32;
+        ((f << w) & self.bb_full) | (f >> w) | ((f & !self.bb_coll) << 1) | ((f & !self.bb_col0) >> 1)
     }
 
     /// Mark the border of the current non-hazard rectangle as the next-shrink ring and enable
@@ -175,6 +257,23 @@ impl Snake {
         }
         DIRS.iter().copied().find(|&d| ctx.step(self.body[1], d) == Some(self.body[0]))
     }
+}
+
+pub const MAX_SNAKES: usize = 16;
+const UNDO_FOOD: usize = 24;
+
+/// What `State::undo` needs to revert one `advance_undo`.
+#[derive(Clone, Debug)]
+pub struct Undo {
+    turn: i32,
+    len: [u16; MAX_SNAKES],
+    tail: [u16; MAX_SNAKES],
+    health: [i32; MAX_SNAKES],
+    alive: u32,
+    moved: u32,
+    food: [u16; UNDO_FOOD],
+    nfood: u8,
+    food_heap: Option<Vec<u16>>,
 }
 
 #[derive(Clone, Debug)]
@@ -353,6 +452,15 @@ impl State {
                 dead[i] = true;
             }
         }
+        // Cells holding a non-head segment of a surviving snake (fast pre-check for the scan).
+        let mut seg = [0u64; MAX_CELLS / 64 + 1];
+        for j in 0..n {
+            if self.snakes[j].alive && !dead[j] {
+                for &c in &self.snakes[j].body[1..] {
+                    seg[c as usize >> 6] |= 1 << (c & 63);
+                }
+            }
+        }
         let mut coll = [false; 16];
         for i in 0..n {
             if !self.snakes[i].alive || dead[i] {
@@ -360,7 +468,11 @@ impl State {
             }
             let h = self.snakes[i].body[0];
             let li = self.snakes[i].len();
+            let maybe = seg[h as usize >> 6] & (1 << (h & 63)) != 0;
             for j in 0..n {
+                if !maybe {
+                    break;
+                }
                 if !self.snakes[j].alive || dead[j] {
                     continue;
                 }
@@ -389,6 +501,65 @@ impl State {
         }
     }
 
+    /// `advance` that also returns what `undo` needs to revert it. The rules themselves are
+    /// exactly `advance`; this only snapshots the few things a turn can change. No heap
+    /// allocation once the body / food vectors have their capacity.
+    pub fn advance_undo(&mut self, ctx: &Ctx, moves: &[Dir]) -> Undo {
+        let n = self.snakes.len();
+        let mut u = Undo {
+            turn: self.turn,
+            len: [0; MAX_SNAKES],
+            tail: [0; MAX_SNAKES],
+            health: [0; MAX_SNAKES],
+            alive: 0,
+            moved: 0,
+            food: [0; UNDO_FOOD],
+            nfood: 0,
+            food_heap: None,
+        };
+        for i in 0..n {
+            let s = &self.snakes[i];
+            u.health[i] = s.health;
+            if !s.alive {
+                continue;
+            }
+            u.alive |= 1 << i;
+            u.len[i] = s.body.len() as u16;
+            u.tail[i] = *s.body.last().unwrap();
+            if ctx.step(s.body[0], moves[i]).is_some() {
+                u.moved |= 1 << i;
+            }
+        }
+        if self.food.len() <= UNDO_FOOD {
+            u.food[..self.food.len()].copy_from_slice(&self.food);
+            u.nfood = self.food.len() as u8;
+        } else {
+            u.food_heap = Some(self.food.clone());
+        }
+        self.advance(ctx, moves);
+        u
+    }
+
+    /// Revert the turn recorded in `u` (the most recent un-reverted `advance_undo`).
+    pub fn undo(&mut self, u: &Undo) {
+        self.turn = u.turn;
+        self.food.clear();
+        match &u.food_heap {
+            Some(f) => self.food.extend_from_slice(f),
+            None => self.food.extend_from_slice(&u.food[..u.nfood as usize]),
+        }
+        for i in 0..self.snakes.len() {
+            let s = &mut self.snakes[i];
+            s.health = u.health[i];
+            s.alive = u.alive & (1 << i) != 0;
+            if u.moved & (1 << i) != 0 {
+                s.body.truncate(u.len[i] as usize);
+                s.body.remove(0);
+                s.body.push(u.tail[i]);
+            }
+        }
+    }
+
     /// Moves for snake `i` that don't hit a wall, a neck, or a body segment that will
     /// still be there next turn. Head-to-head risk is NOT filtered here.
     pub fn safe_moves(&self, ctx: &Ctx, i: usize) -> ([Dir; 4], usize) {
@@ -407,6 +578,23 @@ impl State {
             }
         }
         (out, k)
+    }
+
+    /// Bitboard of the cells `cell_blocked_next` reports as blocked (boards <= 128 cells).
+    pub fn blocked_next_bb(&self) -> u128 {
+        let mut bb = 0u128;
+        for s in &self.snakes {
+            if !s.alive {
+                continue;
+            }
+            let l = s.body.len();
+            let stacked = l >= 2 && s.body[l - 1] == s.body[l - 2];
+            let upto = if stacked { l } else { l - 1 };
+            for &c in &s.body[..upto] {
+                bb |= 1u128 << c;
+            }
+        }
+        bb
     }
 
     /// True if cell will be occupied by a body segment after every snake moves one step

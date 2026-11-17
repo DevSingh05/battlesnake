@@ -61,7 +61,202 @@ pub fn territory_opt(ctx: &Ctx, st: &State, walls: bool) -> Territory {
 /// (penalty for food that we do not own, hazard-aware flag). With the flag set, food_d0 is the
 /// health it costs to reach the food (1 per step plus hazard damage on hazard cells; stepping
 /// onto the food cell itself takes no hazard damage, as in the rules).
+/// Uses the u128 bitboard version when the ctx is prepared (search does that) and the board has
+/// at most 128 cells (hazard-aware food cost on a hazard board uses the scalar version).
+#[inline]
 pub fn territory_ex(ctx: &Ctx, st: &State, walls: bool, food: Option<(i32, bool)>) -> Territory {
+    let hz_food = matches!(food, Some((_, true))) && ctx.hazard_damage > 0;
+    if ctx.prepared && ctx.bitboard_ok() && !hz_food {
+        territory_bb(ctx, st, walls, food.map(|f| f.0))
+    } else {
+        territory_scalar(ctx, st, walls, food)
+    }
+}
+
+/// Bodies as bitboards with their free-up schedule: segment k of a length-l snake frees its
+/// cell after l - k moves, unless the next segment toward the head shares the cell (stacked).
+struct BodyClock<'a> {
+    st: &'a State,
+    max_len: usize,
+    walls: bool,
+}
+
+impl<'a> BodyClock<'a> {
+    fn initial(&self) -> u128 {
+        let mut b = 0u128;
+        for s in &self.st.snakes {
+            if s.alive {
+                for &c in &s.body {
+                    b |= 1u128 << c;
+                }
+            }
+        }
+        b
+    }
+    /// Clear the cells that become free at step d.
+    #[inline]
+    fn step(&self, d: usize, blocked: &mut u128) {
+        if self.walls || d > self.max_len {
+            return;
+        }
+        for s in &self.st.snakes {
+            let l = s.body.len();
+            if !s.alive || d > l {
+                continue;
+            }
+            let k = l - d;
+            let c = s.body[k];
+            if k == 0 || s.body[k - 1] != c {
+                *blocked &= !(1u128 << c);
+            }
+        }
+    }
+}
+
+/// Bitboard BFS (boards up to 128 cells, ctx prepared). Same result as the scalar BFS,
+/// except that a cell reached at the same step by 3+ snakes always goes to the strictly
+/// longest of them (the scalar BFS is visit-order dependent there).
+pub fn territory_bb(ctx: &Ctx, st: &State, walls: bool, food_contest: Option<i32>) -> Territory {
+    let n = st.snakes.len();
+    let mut t = Territory {
+        area: [0; 16],
+        food_dist: [999; 16],
+        hazard_area: [0; 16],
+        ring_area: [0; 16],
+        food_owned: [0; 16],
+        area_even: [0; 16],
+        tails_owned: [0; 16],
+        food_d0: -1,
+    };
+    let mut food_bb = 0u128;
+    for &f in &st.food {
+        food_bb |= 1u128 << f;
+    }
+    let max_len = st.snakes.iter().filter(|s| s.alive).map(|s| s.body.len()).max().unwrap_or(0);
+    let clock = BodyClock { st, max_len, walls };
+    let mut blocked = clock.initial();
+    let mut claimed = 0u128;
+    let mut owned = [0u128; 16];
+    let mut front = [0u128; 16];
+    let mut lens = [0usize; 16];
+    let mut alive = [false; 16];
+    for (i, s) in st.snakes.iter().enumerate() {
+        if !s.alive {
+            continue;
+        }
+        let hb = 1u128 << s.body[0];
+        lens[i] = s.body.len();
+        if claimed & hb != 0 {
+            continue;
+        }
+        alive[i] = true;
+        claimed |= hb;
+        owned[i] = hb;
+        front[i] = hb;
+        if food_bb & hb != 0 {
+            t.food_dist[i] = 0;
+        }
+    }
+    let mut d = 0usize;
+    loop {
+        d += 1;
+        clock.step(d, &mut blocked);
+        let avail = ctx.bb_full & !claimed & !blocked;
+        let mut reach = [0u128; 16];
+        let mut any = 0u128;
+        for i in 0..n {
+            if front[i] != 0 {
+                reach[i] = ctx.expand(front[i]) & avail;
+                any |= reach[i];
+            }
+        }
+        if any == 0 {
+            break;
+        }
+        claimed |= any;
+        for i in 0..n {
+            let r = reach[i];
+            if r == 0 {
+                front[i] = 0;
+                continue;
+            }
+            let mut lose = 0u128;
+            for j in 0..n {
+                if j != i && reach[j] != 0 && lens[j] >= lens[i] {
+                    lose |= reach[j];
+                }
+            }
+            let nw = r & !lose;
+            front[i] = nw;
+            owned[i] |= nw;
+            if nw & food_bb != 0 && t.food_dist[i] == 999 {
+                t.food_dist[i] = d as i32;
+            }
+        }
+    }
+    for i in 0..n {
+        if alive[i] {
+            t.area[i] = owned[i].count_ones() as i32;
+            t.hazard_area[i] = (owned[i] & ctx.bb_hazard).count_ones() as i32;
+            t.ring_area[i] = (owned[i] & !ctx.bb_hazard & ctx.bb_ring).count_ones() as i32;
+            t.food_owned[i] = (owned[i] & food_bb).count_ones() as i32;
+            t.area_even[i] = (owned[i] & ctx.bb_even).count_ones() as i32;
+        }
+    }
+    for s in &st.snakes {
+        if s.alive {
+            let tb = 1u128 << *s.body.last().unwrap();
+            for i in 0..n {
+                if owned[i] & tb != 0 {
+                    t.tails_owned[i] += 1;
+                    break;
+                }
+            }
+        }
+    }
+    if let Some(pen) = food_contest {
+        t.food_d0 = if st.food.is_empty() {
+            0
+        } else if !st.snakes[0].alive {
+            999
+        } else {
+            // Solo BFS from our head, same body timing, ignoring other heads.
+            let hb = 1u128 << st.snakes[0].body[0];
+            let mut best = 999i32;
+            if food_bb & hb != 0 {
+                best = if owned[0] & hb != 0 { 0 } else { pen };
+            }
+            let mut blocked = clock.initial();
+            let mut seen = hb;
+            let mut fr = hb;
+            let mut d = 0usize;
+            while pen < 0 || (d as i32) < best {
+                d += 1;
+                clock.step(d, &mut blocked);
+                let nf = ctx.expand(fr) & !seen & !blocked;
+                if nf == 0 {
+                    break;
+                }
+                seen |= nf;
+                fr = nf;
+                let fo = nf & food_bb;
+                if fo != 0 {
+                    if fo & owned[0] != 0 {
+                        best = best.min(d as i32);
+                    }
+                    if fo & !owned[0] != 0 {
+                        best = best.min(d as i32 + pen);
+                    }
+                }
+            }
+            best
+        };
+    }
+    t
+}
+
+/// Reference BFS (any board size).
+pub fn territory_scalar(ctx: &Ctx, st: &State, walls: bool, food: Option<(i32, bool)>) -> Territory {
     let cells = ctx.cells();
     let n = st.snakes.len();
     // free_at[c]: number of moves after which the cell is free (0 = free now).

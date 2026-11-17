@@ -1,0 +1,50 @@
+# Search speed / strength experiments (agent_search)
+
+Times US Eastern. Bench = `snake/target/release/bench` over 117 fixed positions (bench/positions.txt,
+self-play positions, 2-4 snakes), 280 ms each, single thread.
+
+## 2026-11-17 03:15 baseline (v1 engine, ENGINE=0)
+- 280 ms: avg depth 7.02, 0.82 M nodes/s.
+- Profile: eval/territory ~68%, slice contains (cell_blocked_next, collisions) ~9%, malloc/free ~6%.
+
+## 03:20 board refactor (ring-buffer bodies, occupancy counts, make/unmake, neighbour table)
+- Fixed depth 5 and 6: identical move, score and node count on all 117 positions vs v1.
+- 280 ms: avg depth 7.24, 1.13 M nodes/s.
+
+## 03:24 u128 bitboard territory (boards <= 128 cells; scalar BFS kept for bigger boards)
+- Only change in semantics: 3+ snakes tying on a cell at the same distance -> strictly longest wins
+  (v1 was BFS-order dependent). Fixed depth 5/6: same move on all 117 positions; score differs on 3 / 1.
+- 280 ms: avg depth 8.30, 4.60 M nodes/s (5.6x v1).
+
+## 03:33 search options (all params, default off)
+- ORDER=1 (our killer per ply + killer/history ordering of opponent moves): fixed depth 6 gives the same
+  move and score on all 117 positions with 2.7x fewer nodes (16.3M -> 6.0M). 280 ms: avg depth 8.94.
+- FOCUS=1 at 100 ms: avg depth 9.56 (vs 8.35 ORDER only); EXT=2: 8.02; SMART_DEFAULT=1: 8.32.
+- Tried root-move threading (first move alone, rest in parallel, shared alpha): 3 threads 8.35 -> 8.40
+  depth at 100 ms. The first move dominates once ordering works, so no gain. Reverted (not committed).
+- Transposition table: not built. With simultaneous moves a state includes the whole body, so two
+  move orders only transpose after more plies than the snake is long; a TT would only help ordering,
+  which killers/history already give (honey_badger measured no extra savings from a TT either).
+- EXT_FORCED=1: single-safe-move plies don't count (shares the EXT budget).
+
+## 04:06 arena: ENGINE=1 (fast board+bitboard eval, no ordering) vs ENGINE=0 (v1), duels, 60 ms
+- 160 games: 50.0% ± 7.7 each (avg place 1.50 / 1.50). The 5x speed did NOT show up as wins in duels.
+- Sanity: at fixed depth 3 (5 s budget) new vs v1 replays the exact same games as v1 vs v1 (same turn
+  counts and winners on 6 seeds), so decisions are identical; only depth differs.
+- So in duels at this level extra depth of the paranoid search is not buying much. Next: measure depth
+  scaling directly (MAX_DEPTH caps) and the 4-player result.
+- Arena now prints per-game lines with ARENA_VERBOSE=1.
+
+## 04:40 rebased onto main v2 (2f2e9f8): re-done on main's board instead of the ring-buffer board
+- main's board.rs (Vec bodies, rule stages, tests/rules.rs with struct literals) is kept as the single
+  rules implementation. The ring-buffer board lives on branch `search-ringbuffer-v1` (not merged).
+- Added on top of main: `State::advance_undo`/`undo` (snapshot of len/tail/health/alive/food, then the
+  normal `advance`, so the rules stay in one place; no allocation in steady state), `Ctx::prepare()`
+  (neighbour table + u128 masks, built on the search's own ctx copy), bitboard territory used when the
+  ctx is prepared (walls mode supported), a per-node blocked-next bitboard in search, and a bitset
+  pre-check in eliminate_stage (same result, fewer scans). tests/fast.rs: undo round trip and
+  advance_undo == advance on 100k random turns (all modes, hazards incl. negative damage), bitboard
+  territory == scalar BFS on 60k positions (exact with <= 2 snakes; 3-way ties may differ).
+- Bench (117 positions, 280 ms; arena batch running in parallel, so absolute numbers are a bit low):
+  main v2: avg depth 7.07, 0.86 M nodes/s. This branch, default params: 7.76 / 2.4 M.
+  ORDER=1: 9.04 / 3.6 M. Fixed depth 6: same move on all 117 positions as main, 3.5x faster.

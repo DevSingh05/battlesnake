@@ -3,8 +3,12 @@
 //! Each ply: we pick a move (max), then the nearby opponents pick a joint move (min),
 //! and the turn resolves simultaneously with the exact rules. Far-away opponents play
 //! a cheap default move. Deepens until the time budget runs out.
+//!
+//! The tree is walked on one mutable State (advance_undo / undo), so nodes allocate nothing.
+//! Optional (params.rs): move ordering (killers + history), focus search, horizon
+//! extensions, a smarter default move, and use of interrupted iterations.
 
-use crate::board::{Ctx, Dir, State, DIRS};
+use crate::board::{Ctx, Dir, State, DIRS, MAX_SNAKES, NONE};
 use crate::eval::{evaluate, LOSS, WIN};
 use crate::params::Params;
 use std::time::Instant;
@@ -17,15 +21,42 @@ pub struct SearchResult {
     pub root_scores: Vec<(Dir, i32)>,
 }
 
+const MAX_PLY: usize = 96;
+
+/// Cells blocked next turn for one node: a bitboard when the board fits, else the slow scan.
+struct Blk(u128, bool);
+const NO_MOVE: u8 = 255;
+
 struct Searcher<'a> {
     ctx: &'a Ctx,
     p: &'a Params,
     deadline: Instant,
     nodes: u64,
     aborted: bool,
+    /// Focus opponent for the current sub-search (focus search), if any.
+    focus: Option<usize>,
+    killer_me: [u8; MAX_PLY],
+    /// Joint opponent move that last caused a cutoff at this ply (per snake index).
+    killer_opp: [[u8; MAX_SNAKES]; MAX_PLY],
+    /// History counters, indexed [snake * cells + head cell][dir].
+    hist: Vec<[u32; 4]>,
 }
 
 impl<'a> Searcher<'a> {
+    fn new(ctx: &'a Ctx, p: &'a Params, deadline: Instant, n: usize) -> Self {
+        Searcher {
+            ctx,
+            p,
+            deadline,
+            nodes: 0,
+            aborted: false,
+            focus: None,
+            killer_me: [NO_MOVE; MAX_PLY],
+            killer_opp: [[NO_MOVE; MAX_SNAKES]; MAX_PLY],
+            hist: if p.order != 0 { vec![[0; 4]; n * ctx.cells()] } else { Vec::new() },
+        }
+    }
+
     #[inline]
     fn out_of_time(&mut self) -> bool {
         if self.aborted {
@@ -37,26 +68,75 @@ impl<'a> Searcher<'a> {
         self.aborted
     }
 
+    #[inline]
+    fn blk(&self, st: &State) -> Blk {
+        if self.ctx.bitboard_ok() {
+            Blk(st.blocked_next_bb(), true)
+        } else {
+            Blk(0, false)
+        }
+    }
+
+    #[inline]
+    fn blocked(&self, st: &State, b: &Blk, c: u16) -> bool {
+        if b.1 {
+            (b.0 >> c) & 1 != 0
+        } else {
+            st.cell_blocked_next(c)
+        }
+    }
+
+    /// Same as State::safe_moves, using the node's blocked set.
+    #[inline]
+    fn safe(&self, st: &State, b: &Blk, i: usize) -> ([Dir; 4], usize) {
+        let mut out = [Dir::Up; 4];
+        let mut k = 0;
+        let s = &st.snakes[i];
+        if !s.alive {
+            return (out, 0);
+        }
+        let nb = &self.ctx.nb[s.body[0] as usize];
+        for d in DIRS {
+            let x = nb[d.idx()];
+            if x != NONE && !self.blocked(st, b, x) {
+                out[k] = d;
+                k += 1;
+            }
+        }
+        (out, k)
+    }
+
+    /// Number of safe onward moves from cell c (after everyone moves once).
+    #[inline]
+    fn onward(&self, st: &State, b: &Blk, c: u16) -> i32 {
+        let nb = &self.ctx.nb[c as usize];
+        let mut v = 0;
+        for d in 0..4 {
+            let x = nb[d];
+            if x != NONE && !self.blocked(st, b, x) {
+                v += 1;
+            }
+        }
+        v
+    }
+
     /// Cheap default move for an unsearched opponent: the safe move with the most
     /// onward safe moves (keeps going straight on ties).
-    fn default_move(&self, st: &State, i: usize) -> Dir {
-        let (moves, k) = st.safe_moves(self.ctx, i);
-        if k == 0 {
-            return st.snakes[i].facing(self.ctx).unwrap_or(Dir::Up);
+    fn default_move(&self, st: &State, b: &Blk, i: usize) -> Dir {
+        if self.p.smart_default != 0 {
+            return self.smart_move(st, b, i);
         }
+        let (moves, k) = self.safe(st, b, i);
         let facing = st.snakes[i].facing(self.ctx);
+        if k == 0 {
+            return facing.unwrap_or(Dir::Up);
+        }
+        let head = st.snakes[i].head() as usize;
         let mut best = moves[0];
         let mut best_v = -1;
         for &d in &moves[..k] {
-            let nh = self.ctx.step(st.snakes[i].head(), d).unwrap();
-            let mut v = 0;
-            for d2 in DIRS {
-                if let Some(c) = self.ctx.step(nh, d2) {
-                    if !st.cell_blocked_next(c) {
-                        v += 2;
-                    }
-                }
-            }
+            let nh = self.ctx.nb[head][d.idx()];
+            let mut v = 2 * self.onward(st, b, nh);
             if Some(d) == facing {
                 v += 1;
             }
@@ -68,9 +148,77 @@ impl<'a> Searcher<'a> {
         best
     }
 
-    /// Indices of opponents searched exactly at this node (closest first).
-    fn relevant(&self, st: &State) -> ([usize; 16], usize) {
+    /// Smarter default move: onward space, avoid cells an equal-or-longer head can also
+    /// reach, pull toward food when hungry or not the longest, slight centre pull.
+    fn smart_move(&self, st: &State, b: &Blk, i: usize) -> Dir {
+        let (moves, k) = self.safe(st, b, i);
+        let me = &st.snakes[i];
+        let facing = me.facing(self.ctx);
+        if k == 0 {
+            return facing.unwrap_or(Dir::Up);
+        }
+        let ctx = self.ctx;
+        let head = me.head() as usize;
+        let my_len = me.len();
+        let mut longest_other = 0;
+        for (j, s) in st.snakes.iter().enumerate() {
+            if j != i && s.alive {
+                longest_other = longest_other.max(s.len());
+            }
+        }
+        let hungry = me.health < 35 || my_len <= longest_other;
+        let (cx, cy) = (ctx.w / 2, ctx.h / 2);
+        let mut best = moves[0];
+        let mut best_v = i32::MIN;
+        for &d in &moves[..k] {
+            let nh = ctx.nb[head][d.idx()];
+            let mut v = 20 * self.onward(st, b, nh);
+            for (j, s) in st.snakes.iter().enumerate() {
+                if j != i && s.alive && s.len() >= my_len && ctx.dist(s.head(), nh) == 1 {
+                    v -= 60;
+                }
+            }
+            if hungry && !st.food.is_empty() {
+                let fd = st.food.iter().map(|&f| ctx.dist(f, nh)).min().unwrap();
+                v -= 4 * fd;
+            }
+            let (x, y) = ctx.xy(nh);
+            v -= (x - cx).abs() + (y - cy).abs();
+            if Some(d) == facing {
+                v += 1;
+            }
+            if v > best_v {
+                best_v = v;
+                best = d;
+            }
+        }
+        best
+    }
+
+    /// Opponents searched exactly at this node (closest first).
+    fn free_opponents(&self, st: &State, ply: i32) -> ([usize; 16], usize) {
         let me = st.snakes[0].head();
+        let mut out = [0usize; 16];
+        if let (Some(f), true) = (self.focus, ply > 0) {
+            // Focus search below the first reply: the focus opponent plus any opponent
+            // whose head is close to ours.
+            let mut v: [(i32, usize); 16] = [(0, 0); 16];
+            let mut k = 0;
+            for (i, s) in st.snakes.iter().enumerate().skip(1) {
+                if s.alive {
+                    let d = self.ctx.dist(me, s.head());
+                    if i == f || d <= self.p.focus_reach {
+                        v[k] = (if i == f { -1 } else { d }, i);
+                        k += 1;
+                    }
+                }
+            }
+            v[..k].sort_unstable();
+            for j in 0..k {
+                out[j] = v[j].1;
+            }
+            return (out, k);
+        }
         let mut v: [(i32, usize); 16] = [(0, 0); 16];
         let mut k = 0;
         for (i, s) in st.snakes.iter().enumerate().skip(1) {
@@ -84,14 +232,19 @@ impl<'a> Searcher<'a> {
         }
         v[..k].sort_unstable();
         let k = k.min(self.p.max_opp_search);
-        let mut out = [0usize; 16];
         for j in 0..k {
             out[j] = v[j].1;
         }
         (out, k)
     }
 
-    fn max_node(&mut self, st: &State, depth: u32, ply: i32, mut alpha: i32, beta: i32) -> i32 {
+    #[inline]
+    fn threat(&self, st: &State) -> bool {
+        let me = st.snakes[0].head();
+        st.snakes[1..].iter().any(|s| s.alive && self.ctx.dist(me, s.head()) <= self.p.ext_dist)
+    }
+
+    fn max_node(&mut self, st: &mut State, mut depth: u32, ply: i32, mut alpha: i32, beta: i32, mut ext: u32) -> i32 {
         self.nodes += 1;
         if !st.snakes[0].alive {
             // Duel: both snakes out on the same turn is a draw, optionally scored above a loss.
@@ -103,23 +256,49 @@ impl<'a> Searcher<'a> {
         if st.snakes.len() > 1 && st.snakes[1..].iter().all(|s| !s.alive) {
             return WIN - ply;
         }
-        if depth == 0 || self.out_of_time() {
+        if depth == 0 {
+            if ext > 0 && (ply as usize) < MAX_PLY - 1 && self.threat(st) {
+                depth = 1;
+                ext -= 1;
+            } else {
+                return evaluate(self.ctx, st, self.p);
+            }
+        }
+        if self.out_of_time() {
             return evaluate(self.ctx, st, self.p);
         }
-        let (mut my_moves, mut mk) = st.safe_moves(self.ctx, 0);
+        let blk = self.blk(st);
+        let (mut my_moves, mut mk) = self.safe(st, &blk, 0);
         if mk == 0 {
             // Every move is fatal unless a tail/body moves unexpectedly; still pick one.
             my_moves = DIRS;
             mk = 4;
         }
+        if mk == 1 && self.p.ext_forced != 0 && ext > 0 && (ply as usize) < MAX_PLY - 1 {
+            // Forced move: don't count this ply.
+            depth += 1;
+            ext -= 1;
+        }
+        let ordering = self.p.order != 0;
+        let pu = ply as usize;
+        if ordering && mk > 1 {
+            let km = self.killer_me[pu];
+            if km != NO_MOVE {
+                if let Some(pos) = my_moves[..mk].iter().position(|d| d.idx() as u8 == km) {
+                    my_moves[..=pos].rotate_right(1);
+                }
+            }
+        }
         let mut best = i32::MIN;
+        let mut best_m = my_moves[0];
         for &m in &my_moves[..mk] {
-            let v = self.min_node(st, m, depth, ply, alpha, beta);
+            let v = self.min_node(st, &blk, m, depth, ply, alpha, beta, ext);
             if self.aborted {
                 return best.max(v);
             }
             if v > best {
                 best = v;
+                best_m = m;
             }
             if best > alpha {
                 alpha = best;
@@ -128,32 +307,56 @@ impl<'a> Searcher<'a> {
                 break;
             }
         }
+        if ordering {
+            self.killer_me[pu] = best_m.idx() as u8;
+        }
         best
     }
 
-    fn min_node(&mut self, st: &State, my: Dir, depth: u32, ply: i32, alpha: i32, mut beta: i32) -> i32 {
+    fn min_node(&mut self, st: &mut State, blk: &Blk, my: Dir, depth: u32, ply: i32, alpha: i32, mut beta: i32, ext: u32) -> i32 {
         let n = st.snakes.len();
+        let (rel, rk) = self.free_opponents(st, ply);
         let mut base = [Dir::Up; 16];
         base[0] = my;
         for i in 1..n {
-            if st.snakes[i].alive {
-                base[i] = self.default_move(st, i);
+            if st.snakes[i].alive && (!rel[..rk].contains(&i) || self.safe(st, blk, i).1 == 0) {
+                base[i] = self.default_move(st, blk, i);
             }
         }
-        let (rel, rk) = self.relevant(st);
-        // Candidate moves for each relevant opponent.
+        let ordering = self.p.order != 0;
+        let pu = ply as usize;
+        let cells = self.ctx.cells();
+        // Candidate moves for each free opponent.
         let mut cand: [[Dir; 4]; 16] = [[Dir::Up; 4]; 16];
         let mut ck = [1usize; 16];
         for j in 0..rk {
             let i = rel[j];
-            let (ms, k) = st.safe_moves(self.ctx, i);
+            let (mut ms, k) = self.safe(st, blk, i);
             if k == 0 {
                 cand[j][0] = base[i];
                 ck[j] = 1;
-            } else {
-                cand[j] = ms;
-                ck[j] = k;
+                continue;
             }
+            if ordering && k > 1 {
+                let km = self.killer_opp[pu][i];
+                let h = &self.hist[i * cells + st.snakes[i].head() as usize];
+                let mut keys = [0u64; 4];
+                for t in 0..k {
+                    let d = ms[t].idx();
+                    keys[t] = ((d as u8 == km) as u64) << 40 | (h[d] as u64);
+                }
+                // insertion sort, descending by key (stable)
+                for a in 1..k {
+                    let mut b = a;
+                    while b > 0 && keys[b] > keys[b - 1] {
+                        keys.swap(b, b - 1);
+                        ms.swap(b, b - 1);
+                        b -= 1;
+                    }
+                }
+            }
+            cand[j] = ms;
+            ck[j] = k;
         }
         // Enumerate the joint opponent moves (odometer).
         let mut idx = [0usize; 16];
@@ -163,13 +366,13 @@ impl<'a> Searcher<'a> {
             for j in 0..rk {
                 moves[rel[j]] = cand[j][idx[j]];
             }
-            let mut child = st.clone();
-            child.advance(self.ctx, &moves[..n]);
+            let my_len = st.snakes[0].body.len();
+            let u = st.advance_undo(self.ctx, &moves[..n]);
             // Eat-early bonus: reward eating sooner rather than at the horizon.
             let bonus = if self.p.eat_bonus != 0
                 && self.ctx.mode != crate::board::Mode::Constrictor
-                && child.snakes[0].alive
-                && child.snakes[0].len() > st.snakes[0].len()
+                && st.snakes[0].alive
+                && st.snakes[0].body.len() > my_len
             {
                 let mut b = self.p.eat_bonus as f64;
                 for _ in 0..ply {
@@ -180,11 +383,12 @@ impl<'a> Searcher<'a> {
                 0
             };
             let v = if bonus == 0 {
-                self.max_node(&child, depth - 1, ply + 1, alpha, beta)
+                self.max_node(st, depth - 1, ply + 1, alpha, beta, ext)
             } else {
-                self.max_node(&child, depth - 1, ply + 1, alpha.saturating_sub(bonus), beta.saturating_sub(bonus))
+                self.max_node(st, depth - 1, ply + 1, alpha.saturating_sub(bonus), beta.saturating_sub(bonus), ext)
                     .saturating_add(bonus)
             };
+            st.undo(&u);
             if v < best {
                 best = v;
             }
@@ -195,6 +399,16 @@ impl<'a> Searcher<'a> {
                 beta = best;
             }
             if alpha >= beta {
+                if ordering {
+                    let bonus = depth * depth;
+                    for j in 0..rk {
+                        let i = rel[j];
+                        let d = moves[i].idx();
+                        self.killer_opp[pu][i] = d as u8;
+                        let h = &mut self.hist[i * cells + st.snakes[i].head() as usize];
+                        h[d] = h[d].saturating_add(bonus);
+                    }
+                }
                 break;
             }
             // advance odometer
@@ -213,19 +427,44 @@ impl<'a> Searcher<'a> {
         }
         best
     }
+
+    /// Value of root move m: min over the focus sub-searches (or one plain search).
+    fn root_value(&mut self, st: &mut State, m: Dir, depth: u32, alpha: i32, focus: &mut [usize]) -> i32 {
+        if focus.is_empty() {
+            self.focus = None;
+            let blk = self.blk(st);
+            return self.min_node(st, &blk, m, depth, 0, alpha, i32::MAX, self.p.ext);
+        }
+        let mut v = i32::MAX;
+        for k in 0..focus.len() {
+            self.focus = Some(focus[k]);
+            let blk = self.blk(st);
+            let x = self.min_node(st, &blk, m, depth, 0, alpha, v, self.p.ext);
+            if self.aborted {
+                return v.min(x);
+            }
+            if x < v {
+                v = x;
+            }
+            if v <= alpha {
+                // Refuted: try this focus opponent first next time.
+                focus[..=k].rotate_right(1);
+                break;
+            }
+        }
+        v
+    }
 }
 
 pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
+    // Search works on its own copy of the ctx with the acceleration tables built.
+    let mut c = ctx.clone();
     // Per-game adjustments (all off by default).
-    let ring_ctx;
-    let ctx = if (p.ring_damage != 0 || p.w_ring_area != 0) && ctx.shrink_every > 0 {
-        let mut c = ctx.clone();
+    if (p.ring_damage != 0 || p.w_ring_area != 0) && c.shrink_every > 0 {
         c.set_shrink_ring(st.turn, p.ring_damage);
-        ring_ctx = c;
-        &ring_ctx
-    } else {
-        ctx
-    };
+    }
+    c.prepare();
+    let ctx = &c;
     let duel_p;
     let p = match p.for_game(ctx.mode, st.alive_count()) {
         Some(q) => {
@@ -234,27 +473,41 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
         }
         None => p,
     };
-    let mut s = Searcher { ctx, p, deadline, nodes: 0, aborted: false };
+    let mut s = Searcher::new(ctx, p, deadline, st.snakes.len());
+    let mut work = st.clone();
+    let st = &mut work;
     let (safe, sk) = st.safe_moves(ctx, 0);
     let mut root: Vec<Dir> = if sk > 0 { safe[..sk].to_vec() } else { DIRS.to_vec() };
-    let mut result = SearchResult {
-        best: root[0],
-        score: i32::MIN,
-        depth: 0,
-        nodes: 0,
-        root_scores: vec![],
-    };
+    let mut result = SearchResult { best: root[0], score: i32::MIN, depth: 0, nodes: 0, root_scores: vec![] };
     if root.len() == 1 {
         result.best = root[0];
         result.root_scores = vec![(root[0], 0)];
         return result;
+    }
+    // Focus opponents: alive within opp_radius, nearest first (only with 2+ of them).
+    let mut focus: Vec<usize> = Vec::new();
+    if p.focus != 0 {
+        let me = st.snakes[0].head();
+        let mut v: Vec<(i32, usize)> = st
+            .snakes
+            .iter()
+            .enumerate()
+            .skip(1)
+            .filter(|(_, o)| o.alive)
+            .map(|(i, o)| (ctx.dist(me, o.head()), i))
+            .filter(|&(d, _)| d <= p.opp_radius)
+            .collect();
+        v.sort_unstable();
+        if v.len() >= 2 {
+            focus = v.iter().take(p.max_focus.max(1)).map(|x| x.1).collect();
+        }
     }
     let mut depth = 1;
     while depth <= p.max_depth {
         let mut scores: Vec<(Dir, i32)> = Vec::with_capacity(root.len());
         let mut alpha = i32::MIN + 1;
         for &m in &root {
-            let v = s.min_node(st, m, depth, 0, alpha - 1, i32::MAX);
+            let v = s.root_value(st, m, depth, alpha - 1, &mut focus);
             if s.aborted {
                 break;
             }
@@ -264,6 +517,27 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
             }
         }
         if s.aborted {
+            // Interrupted: the first move (previous best) got an exact value at the new depth;
+            // any later move that beat it is better. Use that if enabled.
+            if p.partial != 0 && !scores.is_empty() {
+                let mut bi = 0;
+                for (k, x) in scores.iter().enumerate() {
+                    if x.1 > scores[bi].1 {
+                        bi = k;
+                    }
+                }
+                if bi != 0 {
+                    result.best = scores[bi].0;
+                    result.score = scores[bi].1;
+                    let m = scores[bi].0;
+                    let mut rs = result.root_scores.clone();
+                    if let Some(pos) = rs.iter().position(|x| x.0 == m) {
+                        let e = rs.remove(pos);
+                        rs.insert(0, (e.0, scores[bi].1));
+                    }
+                    result.root_scores = rs;
+                }
+            }
             break;
         }
         // Stable sort: best first (keeps previous order on ties).
@@ -273,11 +547,9 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
         result.depth = depth;
         root = scores.iter().map(|x| x.0).collect();
         result.root_scores = scores;
-        // Proven win/loss: deeper search can't change the decision.
-        if result.score >= WIN - 1000 || (result.root_scores.iter().all(|x| x.1 <= LOSS + 1000)) {
-            if result.score >= WIN - 1000 {
-                break;
-            }
+        // Proven win: deeper search can't change the decision.
+        if result.score >= WIN - 1000 {
+            break;
         }
         depth += 1;
     }
