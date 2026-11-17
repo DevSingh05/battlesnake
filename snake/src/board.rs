@@ -84,7 +84,7 @@ impl Ctx {
     /// Mark the border of the current non-hazard rectangle as the next-shrink ring and enable
     /// ring damage from the next shrink turn after `turn`. No-op unless shrink_every > 0.
     pub fn set_shrink_ring(&mut self, turn: i32, damage: i32) {
-        if self.shrink_every <= 0 || damage == 0 {
+        if self.shrink_every <= 0 {
             return;
         }
         let (mut x0, mut x1, mut y0, mut y1) = (self.w, -1, self.h, -1);

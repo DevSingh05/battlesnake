@@ -32,6 +32,11 @@ pub struct Params {
     /// Royale: extra damage per turn on the border ring of the safe zone once the next shrink
     /// turn is reached inside search (0 = off; ~4 = expected 14/4 for one random side).
     pub ring_damage: i32,
+    /// Royale eval: penalty per owned safe cell on the next-shrink ring, and for the head on it,
+    /// once the next shrink is at most ring_k turns away (0 = off).
+    pub w_ring_area: i32,
+    pub w_ring_head: i32,
+    pub ring_k: i32,
     /// Constrictor: territory BFS treats every body cell as a permanent wall (tails never move).
     pub con_walls: i32,
     /// 1v1 (two snakes alive): override for opp_radius (0 = no override).
@@ -115,6 +120,9 @@ impl Default for Params {
             max_think_ms: 0,
             max_depth: 40,
             ring_damage: 0,
+            w_ring_area: 0,
+            w_ring_head: 0,
+            ring_k: 10,
             con_walls: 0,
             duel_opp_radius: 0,
             royale_hunger_health: 0,
@@ -164,7 +172,7 @@ impl Params {
     s!(w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
        len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
        w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-       latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
+       latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, duel_opp_radius,
        royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
        con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
        len_lead_target, w_head_danger,
@@ -226,7 +234,7 @@ impl Params {
             w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
             len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-            latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
+            latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, duel_opp_radius,
             royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
             con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
             len_lead_target, w_head_danger,

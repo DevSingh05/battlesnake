@@ -214,7 +214,7 @@ impl<'a> Searcher<'a> {
 pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
     // Per-game adjustments (all off by default).
     let ring_ctx;
-    let ctx = if p.ring_damage != 0 && ctx.shrink_every > 0 {
+    let ctx = if (p.ring_damage != 0 || p.w_ring_area != 0) && ctx.shrink_every > 0 {
         let mut c = ctx.clone();
         c.set_shrink_ring(st.turn, p.ring_damage);
         ring_ctx = c;
