@@ -48,7 +48,11 @@ fn set_param(p: &mut Params, k: &str, v: &str) {
        w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
        latency_ms, max_think_ms, max_depth, ring_damage, con_walls, duel_opp_radius,
        royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
-       con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp);
+       con_no_trapped, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
+       len_lead_target, w_head_danger,
+       w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
+       duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
+       food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl);
 }
 
 fn perspective(st: &State, i: usize) -> State {
@@ -66,7 +70,7 @@ fn perspective(st: &State, i: usize) -> State {
     State { turn: st.turn, snakes: out, food: st.food.clone() }
 }
 
-fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, max_turns: i32) -> Vec<usize> {
+fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, max_turns: i32, early_stop: bool) -> Vec<f64> {
     let mut rng = Rng(seed.wrapping_mul(0x9E3779B97F4A7C15) | 1);
     let n = seat_bot.len();
     let mut ctx = ctx.clone();
@@ -77,6 +81,13 @@ fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, ma
     let mut death_turn = vec![i32::MAX; n];
     // Last move per seat (a timeout repeats it; we never time out locally).
     while st.alive_count() > if n == 1 { 0 } else { 1 } && st.turn < max_turns {
+        if early_stop {
+            let mut alive_bots = (0..n).filter(|&i| st.snakes[i].alive).map(|i| seat_bot[i]);
+            let first = alive_bots.next();
+            if alive_bots.all(|b| Some(b) == first) {
+                break;
+            }
+        }
         let mut moves = vec![Dir::Up; n];
         for i in 0..n {
             if !st.snakes[i].alive {
@@ -96,9 +107,13 @@ fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, ma
         spawn_food(ctx, &mut st, &mut rng, 1, 15);
         royale_hazards(ctx, st.turn, &sides);
     }
-    // Placement: survivors share 1st; then by later death.
+    // Placement: average rank among snakes that died on the same turn (survivors share the top).
     (0..n)
-        .map(|i| 1 + (0..n).filter(|&j| death_turn[j] > death_turn[i]).count())
+        .map(|i| {
+            let better = (0..n).filter(|&j| death_turn[j] > death_turn[i]).count();
+            let same = (0..n).filter(|&j| death_turn[j] == death_turn[i]).count();
+            1.0 + better as f64 + (same as f64 - 1.0) / 2.0
+        })
         .collect()
 }
 
@@ -111,6 +126,7 @@ fn main() {
     let mut size = 11i32;
     let mut mode = Mode::Standard;
     let mut seed_base = 1000u64;
+    let mut early_stop = false;
     let mut bots: Vec<Bot> = vec![];
     let mut i = 1;
     while i < args.len() {
@@ -132,6 +148,7 @@ fn main() {
                 }
             }
             "--bot" => bots.push(parse_bot(&v)),
+            "--early-stop" => early_stop = v == "1",
             _ => panic!("unknown arg {a}"),
         }
         i += 2;
@@ -148,12 +165,14 @@ fn main() {
     }
     let nb = bots.len();
     // per bot: games, wins, sum placement, seats
-    let stats = Arc::new(Mutex::new(vec![(0usize, 0f64, 0usize); nb]));
+    let stats = Arc::new(Mutex::new(vec![(0usize, 0f64, 0f64); nb]));
+    // Per game: mean placement of bot 1 minus mean placement of bot 0 (paired; >0 = bot 0 better).
+    let diffs = Arc::new(Mutex::new(Vec::<f64>::new()));
     let next = Arc::new(AtomicUsize::new(0));
     let t0 = Instant::now();
     let mut handles = vec![];
     for _ in 0..jobs {
-        let (ctx, bots, stats, next) = (ctx.clone(), bots.clone(), stats.clone(), next.clone());
+        let (ctx, bots, stats, next, diffs) = (ctx.clone(), bots.clone(), stats.clone(), next.clone(), diffs.clone());
         handles.push(std::thread::spawn(move || loop {
             let g = next.fetch_add(1, Ordering::SeqCst);
             if g >= games {
@@ -163,16 +182,26 @@ fn main() {
             let mut seat_bot: Vec<usize> = (0..players).map(|s| (s + g) % nb).collect();
             let mut r = Rng(seed * 7919 + 13);
             r.shuffle(&mut seat_bot);
-            let place = play_game(&ctx, &bots, &seat_bot, seed, ms, 2000);
+            let place = play_game(&ctx, &bots, &seat_bot, seed, ms, 2000, early_stop);
             let mut s = stats.lock().unwrap();
+            // Win credit: the top-ranked group splits one win.
+            let top = place.iter().cloned().fold(f64::INFINITY, f64::min);
+            let ties = (0..players).filter(|&j| place[j] == top).count();
             for (seat, &b) in seat_bot.iter().enumerate() {
                 s[b].0 += 1;
-                // Win credit split among tied winners.
-                if place[seat] == 1 {
-                    let ties = place.iter().filter(|&&p| p == 1).count();
+                if place[seat] == top {
                     s[b].1 += 1.0 / ties as f64;
                 }
                 s[b].2 += place[seat];
+            }
+            if nb == 2 {
+                let mean = |b: usize| {
+                    let v: Vec<f64> = (0..players).filter(|&j| seat_bot[j] == b).map(|j| place[j]).collect();
+                    if v.is_empty() { None } else { Some(v.iter().sum::<f64>() / v.len() as f64) }
+                };
+                if let (Some(a), Some(c)) = (mean(0), mean(1)) {
+                    diffs.lock().unwrap().push(c - a);
+                }
             }
         }));
     }
@@ -187,7 +216,14 @@ fn main() {
         let se = (wr * (1.0 - wr) / seats.max(1) as f64).sqrt();
         println!(
             "{:<16} seats={:<5} win%={:5.1} ±{:4.1}  avg_place={:.2}",
-            bot.name, seats, 100.0 * wr, 196.0 * se, place as f64 / seats.max(1) as f64
+            bot.name, seats, 100.0 * wr, 196.0 * se, place / seats.max(1) as f64
         );
+    }
+    let d = diffs.lock().unwrap();
+    if !d.is_empty() {
+        let m = d.iter().sum::<f64>() / d.len() as f64;
+        let var = d.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (d.len().max(2) - 1) as f64;
+        println!("paired place_diff ({} minus {}) = {:+.3} ±{:.3}  (>0 means {} better, n={})",
+            bots[1].name, bots[0].name, m, 1.96 * (var / d.len() as f64).sqrt(), bots[0].name, d.len());
     }
 }
