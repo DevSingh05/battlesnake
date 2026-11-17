@@ -67,3 +67,13 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
   Fixed depth 6: same move as main v3 on all 117 positions, 4.6x faster.
 - Queue3 (jobs 3, 55 ms): d2 ORDER+FOCUS vs v3 at main's speed (TIME_PCT=20); d1 ORDER+FOCUS vs
   base (same build); d3 ORDER vs base; d4 duel ORDER vs TIME_PCT=20.
+
+## 07:30 d2 result, rebase on main dadde43, queue5
+- d2 (4p, 55 ms, 200 games, v3 eval): new = ORDER+FOCUS at full speed vs v3live = same build at
+  TIME_PCT=20 (matches main v3 depth: bench at 40 ms gives avg depth 6.60, same as main at 200 ms):
+  win 28.5% ± 4.4 vs 21.5% ± 4.0, avg place 2.44 vs 2.56, paired place diff +0.110 ± 0.182.
+  Positive but not significant on its own. (Other queue3 runs were lost in the pause.)
+- Rebased on main dadde43 (hazard-aware food cost: on hazard boards with FOOD_HAZARD_COST=1 the
+  eval uses the scalar BFS, everything else the bitboard).
+- Queue5 at 50 ms, jobs 3: e1 400 games ship test (as d2), e2 ORDER+FOCUS vs base same speed,
+  e3 duel ORDER vs TIME_PCT=20.
