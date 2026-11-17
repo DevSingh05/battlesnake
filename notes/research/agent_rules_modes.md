@@ -26,3 +26,7 @@ Branch: worktree-agent-a59f3086abea057f0. Times US Eastern.
 - 04:25 Confirm (240 games, seed 5000): notrap 26.1/2.12 vs 23.9/2.26; notrap+CON_W_OPP_AREA=10+SUM=3
   29.4/2.13 vs 20.6/2.59 (best). Live loss 27f34360: trapped penalty dominated root scores. Comment 2 posted.
   Running: duel DUEL_OPP_RADIUS=30, royale hunger 90/w_health 3, royale RING_DAMAGE=4 (120 games each).
+- 04:30 main shipped v2 (con settings via env). Second live constrictor loss 3d83aa39: probe (new bin/probe.rs,
+  280 ms) at t8: v2 picks left (depth 5); v2+CON_MAX_OPP_SEARCH=1 picks up (depth 10); walls+opp1 also up.
+  Eval margins are tiny (up -1258 vs left -1259). Paused royale chain (SIGSTOP on its shell) after duel;
+  testing CON_MAX_OPP_SEARCH=1 and CON_WALLS=1 on top of v2 (240 games, seed 7000).
