@@ -16,6 +16,8 @@ struct App {
     /// Per game: our compute time (ms) on the previous turn, to estimate network time from the
     /// engine-reported latency (latency = network + our compute).
     last_ms: std::sync::Mutex<std::collections::HashMap<String, u64>>,
+    /// most snakes seen in each game (= start count unless we joined late)
+    start_n: std::sync::Mutex<std::collections::HashMap<String, usize>>,
     log_dir: Option<std::path::PathBuf>,
     color: &'static str,
 }
@@ -75,11 +77,20 @@ async fn mv(AxState(app): AxState<Arc<App>>, Json(gs): Json<GameState>) -> Json<
     let budget = gs.game.timeout.saturating_sub(margin).max(30);
     let budget = if app.params.max_think_ms > 0 { budget.min(app.params.max_think_ms) } else { budget };
     let deadline = t0 + Duration::from_millis(budget);
-    let app2 = app.clone();
+    let n_start = {
+        let mut sn = app.start_n.lock().unwrap();
+        if sn.len() > 500 {
+            sn.clear();
+        }
+        let e = sn.entry(gs.game.id.clone()).or_insert(0);
+        *e = (*e).max(gs.board.snakes.len());
+        *e
+    };
+    let params = if app.params.duel_only_2p > 0 && n_start > 2 { app.params.without_duel() } else { app.params.clone() };
     let gs2 = gs.clone();
     let res = tokio::task::spawn_blocking(move || {
         let (ctx, st) = State::from_api(&gs2);
-        choose_move(&ctx, &st, &app2.params, deadline)
+        choose_move(&ctx, &st, &params, deadline)
     })
     .await;
     let (mvname, info) = match res {
@@ -118,7 +129,7 @@ async fn main() {
     }
     let params = Params::from_env();
     eprintln!("params: {:?}", params);
-    let app = Arc::new(App { params, last_ms: Default::default(), log_dir, color: "#E8590C" });
+    let app = Arc::new(App { params, last_ms: Default::default(), start_n: Default::default(), log_dir, color: "#E8590C" });
     let router = Router::new()
         .route("/", get(info))
         .route("/start", post(start))

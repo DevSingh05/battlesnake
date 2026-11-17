@@ -99,6 +99,9 @@ pub struct Params {
     pub duel_w_food_dist: i32,
     pub duel_eat_bonus: i32,
     pub duel_len_lead_target: i32,
+    /// 1 = server applies the DUEL_* overrides only in games that STARTED with 2 snakes (real Duels),
+    /// not in 4-player games reduced to 1v1. Server-side only (main.rs); 0 = off.
+    pub duel_only_2p: i32,
     /// 1 = in a 1v1 search, a mutual elimination scores duel_draw_score instead of a loss.
     pub duel_draw: i32,
     pub duel_draw_score: i32,
@@ -166,6 +169,7 @@ impl Default for Params {
             duel_w_food_dist: -1,
             duel_eat_bonus: -1,
             duel_len_lead_target: -1,
+            duel_only_2p: 0,
             duel_draw: 0,
             duel_draw_score: -500,
         }
@@ -254,8 +258,24 @@ impl Params {
             duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
             food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
             food_hazard_cost, royale_food_mode, royale_eat_bonus, food_empty_dist,
-            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score
+            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score, duel_only_2p
         );
         p
+    }
+}
+
+impl Params {
+    /// Copy with every DUEL_* override switched off (used for 4-player games that reach 1v1
+    /// when DUEL_ONLY_2P=1).
+    pub fn without_duel(&self) -> Params {
+        let mut q = self.clone();
+        q.duel_w_opp_area = -1;
+        q.duel_w_len = -1;
+        q.duel_len_cap = -1;
+        q.duel_hunger_health = -1;
+        q.duel_w_food_dist = -1;
+        q.duel_eat_bonus = -1;
+        q.duel_len_lead_target = -1;
+        q
     }
 }
