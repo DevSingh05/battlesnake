@@ -13,9 +13,15 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/v1/; summary: `python3 tools/live_report.py`.
 
-## Needs the user
-- Oracle Cloud Always Free account (home region US East / Ashburn, Ampere A1 4 OCPU / 24 GB, Ubuntu 24.04), then send
-  the public IP + SSH key path. Keep the Mac awake with the lid open until then.
+## Oracle hosting (in progress)
+- Account made by the user 17 Nov (Free Tier / trial, home region US East Ashburn). Plan: VM.Standard.A1.Flex (Always
+  Free-eligible), Ubuntu 24.04, 46.6 GB boot, new VCN, SSH key ~/.ssh/battlesnake_oci. User OK'd starting at 2 OCPU/12 GB
+  and resizing to 4/24 later (resize = stop, edit shape, start; disk kept).
+- 17 Nov 3:35-4:00 AM: "Out of capacity" for A1 in AD-1, AD-2, AD-3 at both 4/24 and 2/12. Retrying by hand each hourly
+  cycle (the create form stays open in Chrome). No OCI API key created (needs explicit user OK) so no automated retry.
+- After creating: public IP is NOT auto-assigned (wizard toggle is disabled with a new VCN) -> assign an ephemeral public
+  IP on the VNIC, open TCP port for the snake in the VCN security list, keep CPU > 20% (Oracle reclaims idle Always Free
+  VMs: 7-day 95th pct CPU, network and memory all < 20%) by running low-priority arena/self-play there.
 
 ## Builds
 | Build | What | Local result |

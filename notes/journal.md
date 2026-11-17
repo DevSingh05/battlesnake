@@ -9,3 +9,13 @@
 - Self-play sanity: 8 games, 4x v1 at 20 ms/move, games last ~300 turns (no cheap deaths).
 - Building the official Go CLI and opening a public tunnel were blocked by the permission checker; tunnel
   needs the user's OK (STATUS "Needs the user").
+
+## 2026-11-17 03:41
+- Live: 9 games so far (Standard 4p, Duels, Royale, Constrictor), our snake alive at the end of every one. Move time ~281 ms,
+  engine-reported latency ~320-330 ms (network ~40 ms via the Cloudflare tunnel).
+- Research agent done: notes/research/TOP_SNAKES.md. Key: paranoid 2-opponent coalition = too passive in 4p (honey_badger
+  data); focus search, food fixes (empty board != starving, contested-food gradient, hunger ~85), timeout safety,
+  horizon extension. Routed to the search / eval / modes agents.
+- main.rs: latency-adaptive margin + safe-move fallback on panic (not deployed yet; ships with next build).
+- CPU shared with session ai_coliseum_AIC2025: /Users/devsingh/Developer/.cpu_share/ (8/8 split, my agents capped at 5 jobs, nice 10).
+- Oracle A1: out of capacity in all three Ashburn ADs at 4/24 and 2/12. Retrying hourly by hand.
