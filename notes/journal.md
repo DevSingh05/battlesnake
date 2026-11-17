@@ -46,3 +46,8 @@
 - Oracle session expired (sign-in page). Retries paused: I can't type the password. Needs the user to sign in again.
 - 05:33 **v3 live** (switched right after game 846aec63 ended): food eval confirmed at ms 50, 80 games seed 77000,
   win 31.9 vs 18.1, paired place +0.287 ±0.279.
+- 05:42 Loss c2966555 (Royale, v3, t189): we were ahead (+297); the t188 request reached cloudflared too late
+  (latency 500, "context canceled"), default move went straight into the wall. Tunnel cost.
+- My 05:33 v3 switch was NOT clean: game 1c919357 started at 05:33:05, its first /move calls were refused while the server
+  restarted (cloudflared log 10:33:06Z), probably a lost game. My wait loop only watched one game. New tools/switch_live.sh
+  waits for all games ended + 45 s idle before switching. Use it for every deploy.
