@@ -96,3 +96,9 @@
   Rechecks vs v4: duels +0.625 ±0.172 (81/19), 4p +0.294 ±0.290 (35/15 win). Likely cause of several "out-grown in 1v1"
   Standard losses and the 90973dcc Royale loss (opponent 8-10 away).
 - Eval queue: 4p PARITY_PCT=50 +0.235 ±0.253, W_OPP_AREA=8 -0.255 (1 seed each). Bigger 4p duel-length tests queued.
+- 10:20 MISTAKE: my v5-vs-v6 decision comparison used `pkill -f variants/v5/snake.bin` to stop its test server and
+  killed the LIVE v5 server (10:19:47, 10:20:10). A game starting at 15:19:32Z had /start and first /move refused; no log
+  for it afterwards, so probably a lost game. Added tools/test_server.sh (copies the binary to work/test_bins, returns PID).
+- v6 staged: CON_ROOT_CENTER=40 (Constrictor only). Modes agent: +0.225 ±0.170 and +0.192 ±0.162 (240 g each, 2 seeds);
+  main: +0.344 ±0.323 (80 g, seed 17000). v5 and v6 pick identical moves and scores on 13 live non-constrictor... positions
+  (depth 5), i.e. the merged code doesn't change other modes.

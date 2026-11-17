@@ -34,6 +34,8 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
 | v1 | Rust; paranoid alpha-beta over simultaneous moves (us vs 2 nearest opponents), iterative deepening to the deadline; eval = time-aware Voronoi territory + capped length lead + hunger/food + hazard penalty | baseline |
 
 ## Deploying
+- Testing a build on a spare port: `tools/test_server.sh variants/vN/snake 7403` and `kill <PID>`. NEVER `pkill -f variants/...`
+  (10:19 17 Nov that killed the live server twice and probably cost a game).
 - Always `tools/switch_live.sh variants/vN/snake` (waits until no game runs; a blind restart lost a game at 05:33).
 
 ## Setup (same as UNSW_Battlecode)
