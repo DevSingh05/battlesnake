@@ -388,7 +388,13 @@ pub fn evaluate(ctx: &Ctx, st: &State, p: &Params) -> i32 {
             // Our own distance to the nearest food (contested food costs extra). The search
             // spawns no food, so an empty board is neutral rather than starvation.
             let fd = t.food_d0;
-            if !st.food.is_empty() {
+            if st.food.is_empty() {
+                // No food left in this line (the search spawns none). Score it like food at a
+                // typical distance so that an opponent eating the last food is not a relief.
+                if hungry {
+                    score -= p.w_food_dist * p.food_empty_dist;
+                }
+            } else {
                 if fd < 999 {
                     if hungry {
                         score -= p.w_food_dist * fd.min(p.food_far);

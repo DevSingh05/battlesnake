@@ -93,6 +93,15 @@ pub struct Params {
     /// Royale overrides for food_mode / eat_bonus (-1 = inherit).
     pub royale_food_mode: i32,
     pub royale_eat_bonus: i32,
+    /// FOOD_MODE=1: distance charged (when hungry) for a board with no food (0 = old v3).
+    pub food_empty_dist: i32,
+    /// Duel overrides applied at the root when exactly two snakes are alive (-1 = inherit).
+    pub duel_w_food_dist: i32,
+    pub duel_eat_bonus: i32,
+    pub duel_len_lead_target: i32,
+    /// 1 = in a 1v1 search, a mutual elimination scores duel_draw_score instead of a loss.
+    pub duel_draw: i32,
+    pub duel_draw_score: i32,
 }
 
 impl Default for Params {
@@ -153,6 +162,12 @@ impl Default for Params {
             food_hazard_cost: 0,
             royale_food_mode: -1,
             royale_eat_bonus: -1,
+            food_empty_dist: 0,
+            duel_w_food_dist: -1,
+            duel_eat_bonus: -1,
+            duel_len_lead_target: -1,
+            duel_draw: 0,
+            duel_draw_score: -500,
         }
     }
 }
@@ -166,6 +181,18 @@ impl Params {
         let mut changed = false;
         if alive == 2 && self.duel_opp_radius > 0 {
             q.opp_radius = self.duel_opp_radius;
+            changed = true;
+        }
+        if alive == 2 && self.duel_w_food_dist >= 0 {
+            q.w_food_dist = self.duel_w_food_dist;
+            changed = true;
+        }
+        if alive == 2 && self.duel_eat_bonus >= 0 {
+            q.eat_bonus = self.duel_eat_bonus;
+            changed = true;
+        }
+        if alive == 2 && self.duel_len_lead_target >= 0 {
+            q.len_lead_target = self.duel_len_lead_target;
             changed = true;
         }
         if mode == Mode::Royale {
@@ -226,7 +253,8 @@ impl Params {
             w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
             duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
             food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
-            food_hazard_cost, royale_food_mode, royale_eat_bonus
+            food_hazard_cost, royale_food_mode, royale_eat_bonus, food_empty_dist,
+            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score
         );
         p
     }
