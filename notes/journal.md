@@ -64,3 +64,9 @@
   errors in tunnel.log ~= the arena's 12 timeouts). Also we were len 5 vs 10 at t39 (duel food is weak).
   Tried a parallel --protocol http2 quick tunnel: 300 probes each, http2 p99 122 ms / quic p99 142 ms, no spike >300 ms on
   either, so no evidence http2 helps; the drops happen upstream of a single probe stream. Killed it, kept quic. Real fix = Oracle.
+
+## 2026-11-17 07:05 — paused (usage limit)
+- Worker agents stopped; their work is committed on worktree-agent-* branches (eval: duel/length screens not finished;
+  modes: Constrictor confirm + Royale W_RING_AREA not finished; search: ENGINE=1/ORDER/FOCUS 4p result not reported).
+- v3 stays live (server + watchdog + tunnel keep running). Open problems: Royale late-game safe-zone losses,
+  1v1 endgames short on length, tunnel drops (~3/hour), Oracle needs the user's sign-in.
