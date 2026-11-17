@@ -96,3 +96,9 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
   (FOOD_MODE=1,EAT_BONUS=30,DUEL_OPP_RADIUS=30): same move as main on all 117 positions, 4.6x faster.
 - Queue6 (duels, 50 ms, 240 games each, v5 base): g1 speed only (default params) vs TIME_PCT=20,
   g2 ORDER vs base at equal speed.
+
+## 10:40 g1: speed alone wins duels on the v5 base
+- g1 (duels, 50 ms, 240 games, v5 settings incl. DUEL_OPP_RADIUS=30): branch default params at full
+  speed vs same build at TIME_PCT=20 (v5's depth): win 65.0% ± 6.0 vs 35.0%, paired place diff
+  +0.300 ± 0.121. Clear gain. (The earlier 50/50 duel test was with opp_radius 8, where a far
+  opponent was not searched at all, so extra depth bought little.)
