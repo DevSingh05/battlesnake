@@ -35,3 +35,12 @@
   (69 moves reported >= 400 ms, several at 500 = timeout). Not CPU: our_ms stays ~280 on those moves.
 - Fix 04:30: SNAKE_LATENCY_MS=300 in the v2 launcher (compute ~200 ms). Restarted between games. Real fix is the Oracle
   VM next to the US-EAST engine (no tunnel); still out of A1 capacity (AD-1 retried 04:20).
+
+## 2026-11-17 05:30
+- Ratings (arena profile): Standard 38.9 (up from 29.8), Royale 24.4, Duels 11.6; overall win 80.6%, p95 latency 370 ms.
+- Since the 300 ms margin (04:30): 1568 moves, p50 255, p95 343, 2 timeouts (tunnel spikes > 300 ms), both in games we won.
+- v2 live losses: Royale x2 (starved in hazard late; safe zone held by a longer snake, didn't eat hazard food in reach),
+  Constrictor x3 (two early self-traps after being walled into a corner, one late head-to-head). All routed to modes agent.
+- Eval agent: FOOD_MODE=1 + EAT_BONUS=30 confirmed for 4p at ms 20 on two seed sets (+0.34, +0.32 paired place).
+  Merged into main (7b533e5, default off). My own check at ms 50 (80 games, seed 77000) still running.
+- Oracle session expired (sign-in page). Retries paused: I can't type the password. Needs the user to sign in again.

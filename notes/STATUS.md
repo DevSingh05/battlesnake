@@ -14,6 +14,7 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
 ## Oracle hosting (in progress)
+- **Needs the user:** Oracle console session expired at ~05:30 17 Nov; sign in again in Chrome so retries can continue.
 - Account made by the user 17 Nov (Free Tier / trial, home region US East Ashburn). Plan: VM.Standard.A1.Flex (Always
   Free-eligible), Ubuntu 24.04, 46.6 GB boot, new VCN, SSH key ~/.ssh/battlesnake_oci. User OK'd starting at 2 OCPU/12 GB
   and resizing to 4/24 later (resize = stop, edit shape, start; disk kept).
