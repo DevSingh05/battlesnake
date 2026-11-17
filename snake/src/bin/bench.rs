@@ -141,6 +141,7 @@ fn main() {
     let mut tot_depth = 0u64;
     let mut tot_nodes = 0u64;
     let mut tot_time = 0f64;
+    let mut max_el = 0f64;
     for (k, (ctx, st)) in positions.iter().enumerate() {
         let budget = if depth.is_some() { Duration::from_secs(3600) } else { Duration::from_millis(ms) };
         let t0 = Instant::now();
@@ -149,6 +150,7 @@ fn main() {
         tot_depth += r.depth as u64;
         tot_nodes += r.nodes;
         tot_time += el;
+        max_el = max_el.max(el);
         if depth.is_some() || verbose {
             println!(
                 "pos {:3} snakes={} move={:<5} score={:8} depth={:2} nodes={:9} ms={:7.1}",
@@ -164,7 +166,7 @@ fn main() {
     }
     let n = positions.len() as f64;
     println!(
-        "positions={} {} avg_depth={:.2} nodes={} total_s={:.2} nodes_per_s={:.0}",
+        "positions={} {} avg_depth={:.2} nodes={} total_s={:.2} nodes_per_s={:.0} max_ms={:.1}",
         positions.len(),
         match depth {
             Some(d) => format!("fixed_depth={}", d),
@@ -173,6 +175,7 @@ fn main() {
         tot_depth as f64 / n,
         tot_nodes,
         tot_time,
-        tot_nodes as f64 / tot_time
+        tot_nodes as f64 / tot_time,
+        max_el * 1000.0
     );
 }

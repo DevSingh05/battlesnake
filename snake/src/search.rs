@@ -62,7 +62,7 @@ impl<'a> Searcher<'a> {
         if self.aborted {
             return true;
         }
-        if self.nodes & 255 == 0 && Instant::now() >= self.deadline {
+        if self.nodes & 63 == 0 && Instant::now() >= self.deadline {
             self.aborted = true;
         }
         self.aborted
@@ -246,6 +246,8 @@ impl<'a> Searcher<'a> {
 
     fn max_node(&mut self, st: &mut State, mut depth: u32, ply: i32, mut alpha: i32, beta: i32, mut ext: u32) -> i32 {
         self.nodes += 1;
+        // Clock check every 64 nodes, leaves included, so we stop promptly.
+        let stop = self.out_of_time();
         if !st.snakes[0].alive {
             // Duel: both snakes out on the same turn is a draw, optionally scored above a loss.
             if self.p.duel_draw != 0 && st.snakes.len() == 2 && !st.snakes[1].alive {
@@ -264,7 +266,7 @@ impl<'a> Searcher<'a> {
                 return evaluate(self.ctx, st, self.p);
             }
         }
-        if self.out_of_time() {
+        if stop {
             return evaluate(self.ctx, st, self.p);
         }
         let blk = self.blk(st);
