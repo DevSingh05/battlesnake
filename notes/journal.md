@@ -19,3 +19,11 @@
 - main.rs: latency-adaptive margin + safe-move fallback on panic (not deployed yet; ships with next build).
 - CPU shared with session ai_coliseum_AIC2025: /Users/devsingh/Developer/.cpu_share/ (8/8 split, my agents capped at 5 jobs, nice 10).
 - Oracle A1: out of capacity in all three Ashburn ADs at 4/24 and 2/12. Retrying hourly by hand.
+
+## 2026-11-17 04:15
+- First live loss: Constrictor 27f34360, self-trap turn 18. Rules/modes agent found the trapped penalty (area < length)
+  dominated root scores; skipping it in Constrictor + higher opponent-area weight wins clearly in local 4p constrictor.
+- Merged modes branch (rule tests, Royale-by-map detection: live Royale games had been played as Standard).
+- **v2 deployed 04:15**: merged code, Constrictor overrides via variants/v2/snake launcher. Check: 60 games seed 9100,
+  29.6% vs 20.4% win, avg place 2.16 vs 2.63. Switch kills the server for ~20 s (watchdog restart); fine between games.
+- Search agent: bitboard territory + make/unmake = 5.6x nodes/s, but at 60 ms duels deeper paranoid search alone is 50/50.
