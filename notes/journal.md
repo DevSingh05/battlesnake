@@ -77,3 +77,6 @@
 - Royale late losses continue (32307e1a t148: 1v1 vs longer snake, starved). Modes agent on the safe-zone term.
 - Eval agent finished (report merged d3e37f3); its queue runner keeps going ~3 h. Running my duel-len confirm
   (160 duels, ms 40, seed 50000).
+- 08:08 **v4 live** via tools/switch_live.sh (clean: no refused requests). Duel length settings confirmed in duels
+  (+0.175 ±0.153, 160 g, ms 40) but hurt 4p (-0.25 ±0.28), so added DUEL_ONLY_2P (server remembers each game's start count).
+  Checked on logged positions with DUEL_W_LEN=500: real duel score changes, 4p-reduced-to-1v1 score unchanged.
