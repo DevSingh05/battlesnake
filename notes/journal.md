@@ -103,3 +103,4 @@
   main: +0.344 ±0.323 (80 g, seed 17000). v5 and v6 pick identical moves and scores on 13 live non-constrictor... positions
   (depth 5), i.e. the merged code doesn't change other modes.
 - 10:21 **v6 live** (safe switch).
+- 10:25 Confirmed: game 19ed7bc2 (started 15:19:32Z during my accidental kill) has only an /end row at t384 in our logs; we were eliminated at the start. One lost game from the 10:19 mistake.
