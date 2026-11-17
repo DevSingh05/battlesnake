@@ -104,3 +104,10 @@
   (depth 5), i.e. the merged code doesn't change other modes.
 - 10:21 **v6 live** (safe switch).
 - 10:25 Confirmed: game 19ed7bc2 (started 15:19:32Z during my accidental kill) has only an /end row at t384 in our logs; we were eliminated at the start. One lost game from the 10:19 mistake.
+
+## 2026-11-17 10:29
+- Ratings: Standard 49.6 (from 47.1), Duels 22.1 (from 15.1; v4/v5 duel fixes), Royale 31.2, Constrictor 19.1. Win 69%.
+  Timeouts 16 on the profile window (incl. moves refused during my 10:19 mistake).
+- Eval queue: 4p duel-length on 200 games ms 40: ~-0.15 (cand 21% vs 29% win) -> keeping duel-length Duels-only (DUEL_ONLY_2P) was right.
+- Search agent: with the radius fix in, the fast engine's extra depth now pays: duels +0.300 ±0.121 (240 g). Asked for 4p,
+  Royale, Constrictor checks and a rebase on main 65044ca; candidate v7.
