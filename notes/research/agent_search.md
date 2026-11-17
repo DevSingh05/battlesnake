@@ -102,3 +102,14 @@ self-play positions, 2-4 snakes), 280 ms each, single thread.
   speed vs same build at TIME_PCT=20 (v5's depth): win 65.0% ± 6.0 vs 35.0%, paired place diff
   +0.300 ± 0.121. Clear gain. (The earlier 50/50 duel test was with opp_radius 8, where a far
   opponent was not searched at all, so extra depth bought little.)
+
+## 11:20 rebased on main 65044ca (v6 eval + modes)
+- Ported: ring_area (bitboard bb_ring; ring condition incl. W_RING_AREA), con_root_center tail.
+  Params::set (main) was missing food_hazard_cost, royale_food_mode, royale_eat_bonus,
+  food_empty_dist, duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw,
+  duel_draw_score, duel_only_2p: the arena panicked on those keys. Added them (plus mine).
+- All tests pass (rules 32, eval_features 2, fast 2; fast now also checks ring_area with a ring set).
+- Fixed depth 6 vs main 65044ca, v5 settings and v5 + DUEL_W_LEN=80,DUEL_LEN_CAP=10: same move on
+  all 117 positions (4.6x faster). Bench 200 ms with v6 settings: max move time 200.0 ms.
+- g2 (duel ORDER vs base) was stopped to make room for the v7 checks.
+- Queue7 (jobs 3, 50 ms): speed-only vs TIME_PCT=20 in 4p standard (160), constrictor (100), royale (100).
