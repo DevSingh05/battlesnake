@@ -27,9 +27,9 @@ FIELDS = ["time", "label", "cand", "base", "players", "games", "ms", "seed", "ca
           "cand_place", "base_win", "base_place", "diff", "diff_ci", "secs"]
 
 
-def run_match(cand, base="", games=160, players=4, ms=40, seed=1000, jobs=2, early=True, label="", mode="standard"):
-    # Shared machine: at most 2 jobs, low priority.
-    cmd = ["nice", "-n", "10", ARENA, "--games", str(games), "--jobs", str(min(jobs, 2)), "--ms", str(ms),
+def run_match(cand, base="", games=160, players=4, ms=40, seed=1000, jobs=3, early=True, label="", mode="standard"):
+    # Shared machine: at most 3 jobs, low priority.
+    cmd = ["nice", "-n", "10", ARENA, "--games", str(games), "--jobs", str(min(jobs, 3)), "--ms", str(ms),
            "--players", str(players), "--seed", str(seed), "--early-stop", "1" if early else "0", "--mode", mode,
            "--bot", "cand:" + cand, "--bot", "base:" + base]
     out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout

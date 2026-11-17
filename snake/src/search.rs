@@ -94,6 +94,10 @@ impl<'a> Searcher<'a> {
     fn max_node(&mut self, st: &State, depth: u32, ply: i32, mut alpha: i32, beta: i32) -> i32 {
         self.nodes += 1;
         if !st.snakes[0].alive {
+            // Duel: both snakes out on the same turn is a draw, optionally scored above a loss.
+            if self.p.duel_draw != 0 && st.snakes.len() == 2 && !st.snakes[1].alive {
+                return self.p.duel_draw_score;
+            }
             return LOSS + ply;
         }
         if st.snakes.len() > 1 && st.snakes[1..].iter().all(|s| !s.alive) {

@@ -39,3 +39,20 @@ for every batch are in notes/research/tune_log.csv (written by tools/tune.py).
   opponent cuts us off inside the shrinking zone (scores already -3000 / proven loss at depth 8-10),
   and we are pushed into hazard with high health. The food term is not what loses these.
 - Royale arena batches for FOOD_HAZARD_COST and ROYALE_FOOD_MODE=0 queued.
+- ms-40 spot check, seed 70000, 100 g, 4p: FOOD_MODE=1,EAT_BONUS=30 win 31.0/19.0%, diff +0.345 ±0.242 (3rd seed set, holds at 40 ms).
+- Royale 4p (100 g, ms 20, base v3): +FOOD_HAZARD_COST=1 diff -0.105 ±0.257; ROYALE_FOOD_MODE=0,
+  ROYALE_EAT_BONUS=0 diff -0.280 ±0.249. Keep v3 food in Royale; hazard cost not useful.
+
+## 2026-11-17 06:50
+- 4p vs v3 base (100 g, ms 20, seed 1000): W_HEAD_DANGER=60 +0.150 ±0.237; W_KILL_THREAT=30
+  -0.050 ±0.253. Duel: DUEL_W_OPP_AREA=10 -0.100 ±0.196.
+- Live duel 07c74de7 (fell to length 5 vs 10 by t39): replay shows root scores tied across moves
+  (t4: up/right/down all -139). Food at the centre is equidistant at equal length; the paranoid
+  search scores a mutual head-on as a LOSS, so every line ends with the opponent eating and we never
+  contest. Weight changes (W_FOOD_DIST 20/30, W_LEN 150, LEN_LEAD_TARGET 4) do not change a single
+  move in t1-20. Also found: FOOD_MODE=1 scores an empty board as 0 distance, so the opponent eating
+  the last food removes our food penalty.
+- Added (default off): FOOD_EMPTY_DIST, DUEL_W_FOOD_DIST / DUEL_EAT_BONUS / DUEL_LEN_LEAD_TARGET
+  (root-level for_game, 2 alive), DUEL_DRAW + DUEL_DRAW_SCORE (mutual elimination in a 1v1 search
+  scores DUEL_DRAW_SCORE instead of LOSS). With DUEL_DRAW_SCORE=0 the replay contests the centre
+  food at t3-5. Duel screens queued.
