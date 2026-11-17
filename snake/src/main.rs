@@ -13,6 +13,9 @@ use std::time::{Duration, Instant};
 
 struct App {
     params: Params,
+    /// Per game: our compute time (ms) on the previous turn, to estimate network time from the
+    /// engine-reported latency (latency = network + our compute).
+    last_ms: std::sync::Mutex<std::collections::HashMap<String, u64>>,
     log_dir: Option<std::path::PathBuf>,
     color: &'static str,
 }
@@ -54,7 +57,22 @@ async fn end(AxState(app): AxState<Arc<App>>, Json(gs): Json<GameState>) -> &'st
 
 async fn mv(AxState(app): AxState<Arc<App>>, Json(gs): Json<GameState>) -> Json<MoveResponse> {
     let t0 = Instant::now();
-    let budget = gs.game.timeout.saturating_sub(app.params.latency_ms).max(30);
+    // Network estimate: engine latency of our previous answer minus our compute then.
+    let reported: u64 = match &gs.you.latency {
+        serde_json::Value::String(s) => s.parse().unwrap_or(0),
+        serde_json::Value::Number(n) => n.as_u64().unwrap_or(0),
+        _ => 0,
+    };
+    let prev_ms = app.last_ms.lock().unwrap().get(&gs.game.id).copied();
+    let mut margin = app.params.latency_ms;
+    if let Some(pm) = prev_ms {
+        if reported > pm {
+            let net = reported - pm;
+            // keep at least the configured margin; widen it when the network is slow
+            margin = margin.max(net * 3 / 2 + 60);
+        }
+    }
+    let budget = gs.game.timeout.saturating_sub(margin).max(30);
     let budget = if app.params.max_think_ms > 0 { budget.min(app.params.max_think_ms) } else { budget };
     let deadline = t0 + Duration::from_millis(budget);
     let app2 = app.clone();
@@ -73,9 +91,20 @@ async fn mv(AxState(app): AxState<Arc<App>>, Json(gs): Json<GameState>) -> Json<
         }
         Err(e) => {
             eprintln!("[move] search panicked: {e}");
-            ("up", serde_json::json!({"error": e.to_string()}))
+            // Fall back to any move that doesn't hit a wall or body next turn.
+            let (ctx, st) = State::from_api(&gs);
+            let (safe, k) = st.safe_moves(&ctx, 0);
+            let m = if k > 0 { safe[0].name() } else { "up" };
+            (m, serde_json::json!({"error": e.to_string(), "fallback": m}))
         }
     };
+    {
+        let mut lm = app.last_ms.lock().unwrap();
+        lm.insert(gs.game.id.clone(), t0.elapsed().as_millis() as u64);
+        if lm.len() > 500 {
+            lm.clear();
+        }
+    }
     log_request(&app, "move", &gs, info);
     Json(MoveResponse { mv: mvname, shout: String::new() })
 }
@@ -89,7 +118,7 @@ async fn main() {
     }
     let params = Params::from_env();
     eprintln!("params: {:?}", params);
-    let app = Arc::new(App { params, log_dir, color: "#E8590C" });
+    let app = Arc::new(App { params, last_ms: Default::default(), log_dir, color: "#E8590C" });
     let router = Router::new()
         .route("/", get(info))
         .route("/start", post(start))
