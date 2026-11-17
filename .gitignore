@@ -20,3 +20,6 @@ replays/
 
 # Local session files
 .claude/
+
+# Built binaries in frozen variants (rebuild from their src)
+variants/*/snake
