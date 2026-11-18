@@ -8,8 +8,8 @@ their replays), turn it into small changes, verify each locally against the live
 Learned eval / MCTS stays on the list for when the search + heuristics gains flatten out.
 
 ## Live
-- **v6 live since 10:20 AM 17 Nov** (v5 9:33, v4 8:08, v3 5:33, v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
-  10 placement games each before it is ranked. Server `variants/v6/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
+- **v7 live since 6:58 PM 18 Nov** (v6 10:20 AM 17 Nov, v5 9:33, v4 8:08, v3 5:33, v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
+  10 placement games each before it is ranked. Server `variants/v7/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
@@ -28,6 +28,7 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
 | Build | What | Local result |
 |---|---|---|
 | v6 | v5 + CON_ROOT_CENTER=40 (Constrictor: near-tie root moves broken toward the centre) | modes agent +0.225 ±0.170, +0.192 ±0.162 (240 g x2); main +0.344 ±0.323 (80 g); other modes unchanged (same moves on 13 live positions) |
+| v7 | v6 settings on the fast search engine (make/unmake, bitboard eval; same move as v6 at fixed depth on 117 positions, 4.6x nodes/s) | full speed vs v6-depth (TIME_PCT=20), 50 ms: duels +0.300 ±0.121 (240 g); 4p +0.081 ±0.206 (160 g); constrictor +0.130 ±0.242 (100 g); royale +0.035 ±0.253 (100 g) |
 | v5 | v4 + DUEL_OPP_RADIUS=30: in any 1v1 search the opponent at any distance (opp_radius 8 used to drop it) | modes agent: duels 85.8/14.2 (120 g), 85/15 (60 g seed 9000); main vs v4: duels 81.2/18.8 +0.625 ±0.172 (80 g ms 40), 4p 35/15 win +0.294 ±0.290 (80 g) |
 | v4 | v3 + duel length drive (DUEL_LEN_CAP=10, DUEL_W_LEN=80, DUEL_LEN_LEAD_TARGET=4) only in games that START with 2 snakes (new DUEL_ONLY_2P=1, server-side) | Duels: 64/36 (agent, seed 1000, ms 20), 58.8/41.2 +0.175 ±0.153 (main, 160 g, ms 40, seed 50000). In 4p it was -0.25 ±0.28 (60 g), hence Duels-only |
 | v3 | v2 + eat-early food eval: FOOD_MODE=1 (own distance to food, contested +3, empty board neutral in search) + EAT_BONUS=30 (decay 0.85/ply) | 4p: +0.34 / +0.32 paired place at ms 20 (agent, 2 seeds); ms 50 seed 77000: 31.9/18.1 win%, +0.29 ±0.28 (main). Duels ~neutral |

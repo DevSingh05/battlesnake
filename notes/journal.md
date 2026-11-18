@@ -116,3 +116,11 @@
 - Quick tunnel died ~18:00 17 Nov (cloudflared: "Tunnel not found"); snake offline ~22 h. New tunnel + arena URL updated.
 - Watchdog now restarts cloudflared after ~3 min of failures; tools/wait_tunnel_change.sh (background) wakes main
   session to update the arena URL. Oracle A1 still out of capacity in AD-1/2/3 (1 OCPU tried); nothing created.
+
+## 18 Nov, 6:58 PM: v7 live
+- Merged the fast search branch (make/unmake board + u128 bitboard territory). Same moves as v6 at fixed
+  depth, about 4.6x the nodes per second, so roughly one extra ply in the same time.
+- Checks against itself slowed to v6's depth (50 ms): duels +0.300 ±0.121, 4p +0.081, constrictor +0.130,
+  royale +0.035. Not worse anywhere, clearly better in duels. Switched live with tools/switch_live.sh.
+- Next (queue8 on the v7 base): CON_WALLS=1 in constrictor, royale ring/hazard weights, ORDER=1 in duels,
+  PARITY_PCT=50 in 4p.
