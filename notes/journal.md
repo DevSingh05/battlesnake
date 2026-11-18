@@ -111,3 +111,8 @@
 - Eval queue: 4p duel-length on 200 games ms 40: ~-0.15 (cand 21% vs 29% win) -> keeping duel-length Duels-only (DUEL_ONLY_2P) was right.
 - Search agent: with the radius fix in, the fast engine's extra depth now pays: duels +0.300 ±0.121 (240 g). Asked for 4p,
   Royale, Constrictor checks and a rebase on main 65044ca; candidate v7.
+
+## 2026-11-18 17:10
+- Quick tunnel died ~18:00 17 Nov (cloudflared: "Tunnel not found"); snake offline ~22 h. New tunnel + arena URL updated.
+- Watchdog now restarts cloudflared after ~3 min of failures; tools/wait_tunnel_change.sh (background) wakes main
+  session to update the arena URL. Oracle A1 still out of capacity in AD-1/2/3 (1 OCPU tried); nothing created.
