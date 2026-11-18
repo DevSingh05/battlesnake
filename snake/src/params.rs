@@ -114,6 +114,28 @@ pub struct Params {
     /// 1 = in a 1v1 search, a mutual elimination scores duel_draw_score instead of a loss.
     pub duel_draw: i32,
     pub duel_draw_score: i32,
+    /// Move ordering: 1 = killer move (ours) + killer/history ordering of opponent moves.
+    pub order: u32,
+    /// Focus search: 1 = below the first opponent reply, only one focus opponent (plus any
+    /// opponent whose head is within focus_reach of ours) moves freely; the root value is the
+    /// minimum over one search per focus opponent (needs 2+ opponents within opp_radius).
+    pub focus: u32,
+    pub focus_reach: i32,
+    /// Max number of focus opponents (nearest first) when focus is on.
+    pub max_focus: usize,
+    /// Horizon extension: up to this many extra plies along a line while an enemy head is
+    /// within ext_dist of ours at the leaf.
+    pub ext: u32,
+    pub ext_dist: i32,
+    /// 1 = also extend (same ext budget) when we have a single safe move.
+    pub ext_forced: u32,
+    /// 1 = smarter default move for unsearched opponents (avoid cells next to equal/longer
+    /// heads, food pull when hungry or short, slight centre pull).
+    pub smart_default: u32,
+    /// 1 = use the completed root moves of an interrupted iteration.
+    pub partial: u32,
+    /// Local arena only: this bot gets time_pct % of the arena's --ms per move.
+    pub time_pct: u64,
 }
 
 impl Default for Params {
@@ -186,6 +208,16 @@ impl Default for Params {
             duel_only_2p: 0,
             duel_draw: 0,
             duel_draw_score: -500,
+            order: 0,
+            focus: 0,
+            focus_reach: 1,
+            max_focus: 3,
+            ext: 0,
+            ext_dist: 2,
+            ext_forced: 0,
+            smart_default: 0,
+            partial: 0,
+            time_pct: 100,
         }
     }
 }
@@ -211,7 +243,11 @@ impl Params {
        len_lead_target, w_head_danger,
        w_kill_threat, w_edge, w_solo_trapped, w_food_owned, duel_w_opp_area, duel_w_len,
        duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
-       food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl);
+       food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
+       food_hazard_cost, royale_food_mode, royale_eat_bonus, food_empty_dist,
+       duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score,
+       duel_only_2p, order, focus, focus_reach, max_focus, ext, ext_dist, ext_forced,
+       smart_default, partial, time_pct);
 }
 
     /// Per-mode overrides picked from the game mode and the number of alive snakes.
@@ -295,7 +331,9 @@ impl Params {
             duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
             food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
             food_hazard_cost, royale_food_mode, royale_eat_bonus, food_empty_dist,
-            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score, duel_only_2p
+            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score, duel_only_2p,
+            order, focus, focus_reach, max_focus, ext, ext_dist, ext_forced, smart_default,
+            partial, time_pct
         );
         p
     }

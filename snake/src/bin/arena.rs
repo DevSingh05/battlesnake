@@ -73,8 +73,9 @@ fn play_game(ctx: &Ctx, bots: &[Bot], seat_bot: &[usize], seed: u64, ms: u64, ma
                 continue;
             }
             let view = perspective(&st, i);
-            let deadline = Instant::now() + Duration::from_millis(ms);
-            let r = choose_move(ctx, &view, &bots[seat_bot[i]].params, deadline);
+            let bp = &bots[seat_bot[i]].params;
+            let deadline = Instant::now() + Duration::from_micros(ms * 10 * bp.time_pct);
+            let r = choose_move(ctx, &view, bp, deadline);
             moves[i] = r.best;
         }
         st.advance(ctx, &moves);
