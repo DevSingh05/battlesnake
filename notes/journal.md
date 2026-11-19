@@ -170,3 +170,5 @@
   len_cap) with len_cap 4, so 4+ behind it is flat and food is worth only w_len_raw (5) per length.
   Probes at t24/48/54/66: HUNGER_HEALTH=70, EAT_BONUS=80, MAX_OPP_SEARCH=3 change nothing.
   Testing LEN_CAP=8 (4p, royale) and W_LEN_RAW=15 (4p).
+- MAX_OPP_SEARCH=3 confirm: 4p at 100 ms +0.087 ±0.178 (200 g; first +0.103 at 50 ms), royale -0.081
+  ±0.199. Borderline in 4p, negative in royale: not shipped.
