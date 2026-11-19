@@ -194,3 +194,6 @@
   that has another option dies are skipped (re-enumerated without the filter if none are left).
   Probes: 57de2b13 t3, 6b9dc1f1 t4, 26febc6a t5 go from proven loss to normal scores.
 - Queue16: constrictor 400 g x2, 4p 240, duel 240, royale 160.
+- Queue16 result: OPP_NO_SUICIDE=1 is worse. Constrictor -0.189 ±0.119 and -0.190 ±0.113 (400 g x2),
+  4p -0.098 ±0.170, duels -0.108 ±0.126, royale +0.013 ±0.204. The pessimism about head-on trades
+  keeps us out of real collisions; the early "proven loss" is not what loses those games. Param stays off.
