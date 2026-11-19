@@ -459,6 +459,32 @@ impl<'a> Searcher<'a> {
 }
 
 pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
+    let r = choose_move_inner(ctx, st, p, deadline);
+    // LOSS_FALLBACK: the paranoid search (up to max_opp_search opponents all minimising our score)
+    // proved every move a loss. Real opponents do not coordinate, so re-search with only the
+    // nearest opponent for the remaining time and take its move if it finds a non-losing line.
+    if p.loss_fallback != 0
+        && r.score != i32::MIN
+        && r.score <= crate::eval::LOSS + 1000
+        && r.root_scores.len() > 1
+        && st.alive_count() >= 3
+        && Instant::now() < deadline
+    {
+        let mut q = p.clone();
+        q.max_opp_search = 1;
+        q.con_max_opp_search = 1;
+        q.loss_fallback = 0;
+        let f = choose_move_inner(ctx, st, &q, deadline);
+        if f.depth > 0 && f.score > crate::eval::LOSS + 1000 {
+            let mut out = f;
+            out.nodes += r.nodes;
+            return out;
+        }
+    }
+    r
+}
+
+fn choose_move_inner(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
     // Search works on its own copy of the ctx with the acceleration tables built.
     let mut c = ctx.clone();
     // Per-game adjustments (all off by default).
@@ -551,6 +577,10 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
         result.root_scores = scores;
         // Proven win: deeper search can't change the decision.
         if result.score >= WIN - 1000 {
+            break;
+        }
+        // Proven loss with a fallback pending: stop here and leave the time to the fallback.
+        if p.loss_fallback != 0 && result.score <= crate::eval::LOSS + 1000 && st.alive_count() >= 3 {
             break;
         }
         depth += 1;
