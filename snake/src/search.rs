@@ -473,6 +473,42 @@ impl<'a> Searcher<'a> {
 }
 
 pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> SearchResult {
+    // ROOT_VERIFY=N: first spend a slice of the budget on a shallow search (depth <= N) against ALL
+    // opponents with full root windows; root moves it proves lost are vetoed in the main result
+    // when a non-vetoed, non-losing alternative exists. Covers opponents the main search does not
+    // move freely (beyond max_opp_search).
+    if p.root_verify > 0 && st.alive_count() >= 3 {
+        let now = Instant::now();
+        let budget = deadline.saturating_duration_since(now);
+        let vd = now + budget * p.root_verify_pct.min(50) / 100;
+        let mut q = p.clone();
+        q.max_opp_search = 8;
+        q.con_max_opp_search = 8;
+        q.max_depth = p.root_verify;
+        q.root_verify = 0;
+        q.root_full = 1;
+        q.root_h2h = 0;
+        q.con_root_center = 0;
+        q.loss_fallback = 0;
+        q.focus = 0;
+        let v = choose_move_inner(ctx, st, &q, vd);
+        let mut r = choose_move_inner(ctx, st, p, deadline);
+        let lost = |d: Dir| v.root_scores.iter().any(|x| x.0 == d && x.1 <= crate::eval::LOSS + 1000);
+        if v.depth > 0 && r.root_scores.len() > 1 {
+            let keep: Vec<(Dir, i32)> = r
+                .root_scores
+                .iter()
+                .copied()
+                .filter(|&(d, s)| s > crate::eval::LOSS + 1000 && !lost(d))
+                .collect();
+            if !keep.is_empty() && lost(r.best) {
+                r.best = keep[0].0;
+                r.score = keep[0].1;
+            }
+        }
+        r.nodes += v.nodes;
+        return r;
+    }
     let r = choose_move_inner(ctx, st, p, deadline);
     // LOSS_FALLBACK: the paranoid search (up to max_opp_search opponents all minimising our score)
     // proved every move a loss. Real opponents do not coordinate, so re-search with only the
@@ -549,7 +585,8 @@ fn choose_move_inner(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Se
         let mut scores: Vec<(Dir, i32)> = Vec::with_capacity(root.len());
         let mut alpha = i32::MIN + 1;
         for &m in &root {
-            let v = s.root_value(st, m, depth, alpha - 1, &mut focus);
+            let a = if p.root_full != 0 { i32::MIN + 1 } else { alpha - 1 };
+            let v = s.root_value(st, m, depth, a, &mut focus);
             if s.aborted {
                 break;
             }
