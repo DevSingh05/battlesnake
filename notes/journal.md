@@ -150,3 +150,8 @@
 - v9 = v8 + CON_MAX_OPP_SEARCH=1. Added LOSS_FALLBACK (default off; re-search against the nearest
   opponent when all root moves are proven losses); tests in 4p/royale/constrictor queued.
 - User playing Minecraft: tests capped at 12 threads.
+
+## 18 Nov, queue12: LOSS_FALLBACK (v8 base, 50 ms)
+- Constrictor -0.230 ±0.147 (300 g), royale -0.069 ±0.196 (160 g). Worse: once the paranoid search
+  proves a loss, maximising survival time beats hoping for a non-coordinated line. Param kept, off.
+- 4p: paired place_diff (base minus cand) = -0.098 ±0.173  (>0 means cand better, n=240)
