@@ -477,7 +477,8 @@ pub fn choose_move(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Sear
     // opponents with full root windows; root moves it proves lost are vetoed in the main result
     // when a non-vetoed, non-losing alternative exists. Covers opponents the main search does not
     // move freely (beyond max_opp_search).
-    if p.root_verify > 0 && st.alive_count() >= 3 {
+    // Not in Constrictor: tested worse there at depths 2, 4 and 8 (400 games each).
+    if p.root_verify > 0 && st.alive_count() >= 3 && ctx.mode != crate::board::Mode::Constrictor {
         let now = Instant::now();
         let budget = deadline.saturating_duration_since(now);
         let vd = now + budget * p.root_verify_pct.min(50) / 100;

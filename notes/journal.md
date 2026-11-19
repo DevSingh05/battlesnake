@@ -206,3 +206,13 @@
   opponents only play a default move, so the search does not see them entering our cell.
 - New param ROOT_H2H=1 (default off): drop root moves next to any equal-or-longer opponent head when
   a non-losing alternative exists. Probe e5fc37b5 t3: down -> left. Queue17: con 400 x2, 4p, duel, royale.
+
+## 19 Nov, 06:50: ROOT_H2H neutral, ROOT_VERIFY
+- ROOT_H2H=1 (queue17): con -0.037 ±0.128, +0.013 ±0.125 (400 g x2); 4p -0.048; duel -0.008; royale
+  -0.078. Live audit v7-v9: 7 avoidable risky steps in 49 con games, 1 death; ~0 in other modes. Off.
+- ROOT_VERIFY=N: 15% of the budget on a depth<=N search against all opponents with full root windows;
+  moves proven lost there are vetoed if another move survives. Probes: changes the move in 3 of 5
+  early-death positions (599774e6 t8, e5fc37b5 t3, 4ed1f5c1 t3).
+- Queue18: constrictor N=4 -0.140 ±0.131, N=8 -0.075, N=2 -0.100 (400 g each): worse, now disabled in
+  Constrictor in code. 4p N=4 +0.138 ±0.175, N=2 +0.075 ±0.164 (240 g); royale N=4 +0.113 ±0.180 (160 g).
+  Confirming: 4p N=4 at 100 ms, royale N=4, 4p N=6.
