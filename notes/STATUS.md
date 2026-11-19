@@ -8,8 +8,8 @@ their replays), turn it into small changes, verify each locally against the live
 Learned eval / MCTS stays on the list for when the search + heuristics gains flatten out.
 
 ## Live
-- **v7 live since 6:58 PM 18 Nov** (v6 10:20 AM 17 Nov, v5 9:33, v4 8:08, v3 5:33, v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
-  10 placement games each before it is ranked. Server `variants/v7/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
+- **v8 live since 8:41 PM 18 Nov** (v7 6:58 PM 18 Nov, v6 10:20 AM 17 Nov, v5 9:33, v4 8:08, v3 5:33, v2 4:15, v1 3:20) as "Cache Me Outside" on all four ladders (Standard, Duels, Royale, Constrictor);
+  10 placement games each before it is ranked. Server `variants/v8/snake` (launcher script + snake.bin) on localhost:7400 (latency margin 300 ms since 04:30: tunnel jitter caused 7 timeouts),
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
