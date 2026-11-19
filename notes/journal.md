@@ -160,3 +160,13 @@
 - 4p MAX_OPP_SEARCH=1: -0.583 ±0.173 (240 g); royale: -0.394 ±0.196 (160 g). Much worse; the
   Constrictor gain does not carry over (food and space make every opponent matter).
 - 4p MAX_OPP_SEARCH=3: +0.103 ±0.201 (160 g). Confirming at 100 ms plus royale.
+
+## 19 Nov, 00:45: duel lead target, live review
+- Duels DUEL_LEN_LEAD_TARGET 6 vs 4: -0.096 ±0.126; 2 vs 4: -0.100 ±0.126. 4 stays.
+- Live since v7 (excluding test games): v7 21/28 wins, v8 22/28, v9 31/38 (con 7/9 after
+  CON_MAX_OPP_SEARCH=1, was 3/7 on v8).
+- Loss 0e1cc788 (4p): ate twice by t6, then never again in 99 turns; starved at len 5 while
+  opponents reached 10 and 15. Cause: length term is w_len * clamp(my_len - max_opp, -len_cap,
+  len_cap) with len_cap 4, so 4+ behind it is flat and food is worth only w_len_raw (5) per length.
+  Probes at t24/48/54/66: HUNGER_HEALTH=70, EAT_BONUS=80, MAX_OPP_SEARCH=3 change nothing.
+  Testing LEN_CAP=8 (4p, royale) and W_LEN_RAW=15 (4p).
