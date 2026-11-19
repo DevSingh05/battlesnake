@@ -216,3 +216,15 @@
 - Queue18: constrictor N=4 -0.140 ±0.131, N=8 -0.075, N=2 -0.100 (400 g each): worse, now disabled in
   Constrictor in code. 4p N=4 +0.138 ±0.175, N=2 +0.075 ±0.164 (240 g); royale N=4 +0.113 ±0.180 (160 g).
   Confirming: 4p N=4 at 100 ms, royale N=4, 4p N=6.
+
+## 19 Nov, 08:30: ROOT_VERIFY dropped; Royale losses are hazard/health deaths
+- ROOT_VERIFY confirmations (240 games each, new seeds, v9 base): 4p N=4 at 100 ms -0.017 ±0.174,
+  royale N=4 +0.000 ±0.174, 4p N=6 +0.025 ±0.172. Neutral; not shipped (param stays, default off).
+- v9 live so far: duel 38/41, standard 4p 28/44, royale 23/41, constrictor 18/44.
+- Royale: 16 of 18 losses end at health <= 11. Traces (c074bc78, ccbad0ba, 428d6a6a, 9fa2a7af): the snake
+  steps into the hazard ring with safe alternatives scored within 1-4 points (428d6a6a t35: right into the
+  corner -1153 vs down -1157) and loses 45-60 health in a few turns. Eval has w_health=1 (15 hp = 1.5 pts),
+  so health is nearly free until hunger_health 40. Probe: ROYALE_W_HEALTH=30/100 flips 428d6a6a t35 to the
+  safe move.
+- Running royale 240 games each: ROYALE_W_HEALTH=30, =100, =100+FOOD_HAZARD_COST=1.
+- tools/live_report.py: skips partial JSON lines.

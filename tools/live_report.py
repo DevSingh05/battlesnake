@@ -43,7 +43,12 @@ def main():
         files = sorted(glob.glob(os.path.join(ROOT, build, "*.jsonl")), key=os.path.getmtime)
         print(f"== {build}: {len(files)} games")
         for f in files:
-            rows = [json.loads(l) for l in open(f) if l.strip()]
+            rows = []
+            for l in open(f):
+                try:
+                    if l.strip(): rows.append(json.loads(l))
+                except ValueError:
+                    pass
             moves = [r for r in rows if r["kind"] == "move"]
             end = next((r for r in rows if r["kind"] == "end"), None)
             if not moves:
