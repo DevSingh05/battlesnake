@@ -172,3 +172,9 @@
   Testing LEN_CAP=8 (4p, royale) and W_LEN_RAW=15 (4p).
 - MAX_OPP_SEARCH=3 confirm: 4p at 100 ms +0.087 ±0.178 (200 g; first +0.103 at 50 ms), royale -0.081
   ±0.199. Borderline in 4p, negative in royale: not shipped.
+
+## 19 Nov, 02:25: ratings baseline (v9 live)
+- Standard 48.2 (60% wins, 114 g), Duels 32.2 (79%), Royale 24.8 (48%), Constrictor 18.3 (42%).
+  After the outage on 18 Nov they were 35.7 / 21.5 / 14.2 / 11.1.
+- Latency last 50 games: p50 248 ms, p95 339 ms, 9 of 10550 moves timed out.
+- Overnight queue from 03:00 (full cores): constrictor settings re-checks on the opp1 base, 4p LEN_CAP.
