@@ -130,3 +130,9 @@
 - Royale ring 10/100, RING_K 15, hazard area 8: -0.047 ±0.195 (160 g). Dropped.
 - Duels ORDER=1: +0.167 ±0.125 (240 g). Significant; confirming on seed 25000 plus 4p/royale checks.
 - 4p PARITY_PCT=50: -0.087 ±0.183 (200 g). Dropped.
+
+## 18 Nov, 20:45: queue9 confirms, v8
+- Duels ORDER=1 seed 25000: +0.267 ±0.122 (240 g). With queue8: confirmed.
+- Constrictor CON_WALLS=1+ORDER=1: +0.125 ±0.171 (240 g). Walls positive on every seed so far.
+- 4p ORDER=1 +0.015 ±0.186 (200 g), royale ORDER=1 +0.067 ±0.233 (120 g): no harm.
+- v8 = v7 + ORDER=1 + CON_WALLS=1, switching live.
