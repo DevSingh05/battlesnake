@@ -141,3 +141,12 @@
 - Duels FOCUS=1 +0.050 ±0.127; 4p FOCUS=1 -0.158 ±0.179. Dropped.
 - Duels EXT_FORCED=1 +0.142 ±0.126 (240 g). Confirming (seed 35000) plus 4p/royale/constrictor checks.
 - Constrictor CON_MAX_OPP_SEARCH=1 +0.175 ±0.168 (240 g). Confirming together with EXT_FORCED.
+
+## 18 Nov, 22:00: queue11, v9
+- Duels EXT_FORCED=1 seed 35000: -0.033 ±0.127 (first run +0.142). Royale -0.133 ±0.236, 4p +0.035. Dropped.
+- Constrictor CON_MAX_OPP_SEARCH=1 (+EXT_FORCED) seed 36000: +0.294 ±0.166. With queue10 (+0.175): ship.
+  Fits the live Constrictor losses: with 3 opponents all minimising, the paranoid search called every
+  move lost by turn 3-10 although the games went on to turn 28-42.
+- v9 = v8 + CON_MAX_OPP_SEARCH=1. Added LOSS_FALLBACK (default off; re-search against the nearest
+  opponent when all root moves are proven losses); tests in 4p/royale/constrictor queued.
+- User playing Minecraft: tests capped at 12 threads.
