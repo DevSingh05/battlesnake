@@ -600,6 +600,40 @@ fn choose_move_inner(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Se
         depth += 1;
     }
     result.nodes = s.nodes;
+    // ROOT_H2H: opponents that are not searched (beyond max_opp_search) get a default move, so the
+    // search can pick a cell that one of them can also enter. Drop root moves whose destination is
+    // next to the head of any equal-or-longer opponent when a non-losing alternative exists.
+    if p.root_h2h != 0 && result.root_scores.len() > 1 {
+        let head = st.snakes[0].head();
+        let my_len = st.snakes[0].body.len();
+        let risky = |d: Dir| -> bool {
+            let c = match ctx.step(head, d) {
+                Some(c) => c,
+                None => return true,
+            };
+            st.snakes[1..].iter().any(|o| o.alive && o.body.len() >= my_len && ctx.dist(c, o.head()) == 1)
+        };
+        let keep: Vec<(Dir, i32)> = result
+            .root_scores
+            .iter()
+            .copied()
+            .filter(|&(d, v)| v > crate::eval::LOSS + 1000 && !risky(d))
+            .collect();
+        if !keep.is_empty() && keep.len() < result.root_scores.len() {
+            let mut rest: Vec<(Dir, i32)> =
+                result.root_scores.iter().copied().filter(|x| !keep.iter().any(|k| k.0 == x.0)).collect();
+            // Risky moves stay in the list (for logging) but below every kept move.
+            let floor = keep.last().unwrap().1;
+            for x in rest.iter_mut() {
+                x.1 = x.1.min(floor - 100_000);
+            }
+            result.best = keep[0].0;
+            result.score = keep[0].1;
+            let mut all = keep;
+            all.append(&mut rest);
+            result.root_scores = all;
+        }
+    }
     // Constrictor: among root moves within con_root_center of the best score, take the one that
     // ends closest to the centre (paranoid search tends to break near-ties toward the edge).
     if p.con_root_center > 0 && ctx.mode == crate::board::Mode::Constrictor && result.root_scores.len() > 1 {

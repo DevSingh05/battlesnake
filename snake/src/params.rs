@@ -120,6 +120,8 @@ pub struct Params {
     pub loss_fallback: u32,
     /// 1 = below the root reply, opponents are assumed not to make moves that kill themselves.
     pub opp_no_suicide: u32,
+    /// 1 = root filter: avoid cells next to any equal-or-longer opponent head if an alternative exists.
+    pub root_h2h: u32,
     /// Focus search: 1 = below the first opponent reply, only one focus opponent (plus any
     /// opponent whose head is within focus_reach of ours) moves freely; the root value is the
     /// minimum over one search per focus opponent (needs 2+ opponents within opp_radius).
@@ -215,6 +217,7 @@ impl Default for Params {
             order: 0,
             loss_fallback: 0,
             opp_no_suicide: 0,
+            root_h2h: 0,
             focus: 0,
             focus_reach: 1,
             max_focus: 3,
@@ -243,7 +246,7 @@ impl Params {
     s!(w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
        len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
        w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-       latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, loss_fallback, opp_no_suicide, duel_opp_radius,
+       latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, loss_fallback, opp_no_suicide, root_h2h, duel_opp_radius,
        royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
        con_no_trapped, w_con_center, con_root_center, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
        len_lead_target, w_head_danger,
@@ -329,7 +332,7 @@ impl Params {
             w_area, w_opp_area, w_opp_area_sum, w_trapped, w_len, len_cap, w_len_raw,
             len_soft_cap, hunger_health, w_food_dist, w_starve, w_no_food, w_health,
             w_hazard_area, w_in_hazard, w_opp_alive, max_opp_search, opp_radius,
-            latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, loss_fallback, opp_no_suicide, duel_opp_radius,
+            latency_ms, max_think_ms, max_depth, ring_damage, w_ring_area, w_ring_head, ring_k, con_walls, loss_fallback, opp_no_suicide, root_h2h, duel_opp_radius,
             royale_hunger_health, royale_w_health, con_w_opp_area, con_w_opp_area_sum,
             con_no_trapped, w_con_center, con_root_center, con_max_opp_search, con_reach_cap, w_con_reach, w_con_reach_opp,
             len_lead_target, w_head_danger,

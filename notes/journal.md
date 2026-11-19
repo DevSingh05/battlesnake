@@ -197,3 +197,12 @@
 - Queue16 result: OPP_NO_SUICIDE=1 is worse. Constrictor -0.189 ±0.119 and -0.190 ±0.113 (400 g x2),
   4p -0.098 ±0.170, duels -0.108 ±0.126, royale +0.013 ±0.204. The pessimism about head-on trades
   keeps us out of real collisions; the early "proven loss" is not what loses those games. Param stays off.
+
+## 19 Nov, 05:40: ROOT_H2H
+- v9 constrictor losses (18): 9 never reach a 1v1 (dead by t3-t21). In the 1v1s the side with more
+  Voronoi area at entry almost always wins (one blown lead, 9e5982ed 56 vs 23).
+- e5fc37b5 t3: root [left -1053, down -1058]; centre tie-break took down, into a cell next to two
+  opponent heads; died in the head-on. With CON_MAX_OPP_SEARCH=1 (and opp 3 in 4p) unsearched
+  opponents only play a default move, so the search does not see them entering our cell.
+- New param ROOT_H2H=1 (default off): drop root moves next to any equal-or-longer opponent head when
+  a non-losing alternative exists. Probe e5fc37b5 t3: down -> left. Queue17: con 400 x2, 4p, duel, royale.
