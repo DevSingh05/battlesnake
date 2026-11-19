@@ -178,3 +178,19 @@
   After the outage on 18 Nov they were 35.7 / 21.5 / 14.2 / 11.1.
 - Latency last 50 games: p50 248 ms, p95 339 ms, 9 of 10550 moves timed out.
 - Overnight queue from 03:00 (full cores): constrictor settings re-checks on the opp1 base, 4p LEN_CAP.
+
+## 19 Nov, 04:40: overnight batch (v9 base, 50 ms), nothing to ship
+- Constrictor (400 g each): CON_WALLS=0 -0.058 ±0.120; CON_ROOT_CENTER=0 +0.006 ±0.137;
+  CON_MAX_OPP_SEARCH=2 -0.345 ±0.131; CON_W_OPP_AREA=20 -0.133 ±0.124; CON_NO_TRAPPED=0 -0.204 ±0.118.
+  Current constrictor settings confirmed.
+- 4p: LEN_CAP=8 second seed -0.008 ±0.167 (first +0.081); LEN_CAP=6 -0.079; LEN_CAP=12 -0.094;
+  LEN_CAP=8+W_LEN_RAW=15 +0.040; W_LEN_RAW=15 -0.013. Royale LEN_CAP=8 +0.028. All noise: dropped.
+
+## 19 Nov, 05:00: OPP_NO_SUICIDE
+- v9 constrictor losses: in 11 of 15 the search called every move a proven loss by turn 3-9 with 4
+  snakes alive, then survived 20-40 more turns. Example 57de2b13 t3: equal-length opponent two cells
+  away head-on; the min player trades itself (head-to-head kills both) to take us out.
+- New param OPP_NO_SUICIDE=1 (default off): below the root reply, joint moves where a free opponent
+  that has another option dies are skipped (re-enumerated without the filter if none are left).
+  Probes: 57de2b13 t3, 6b9dc1f1 t4, 26febc6a t5 go from proven loss to normal scores.
+- Queue16: constrictor 400 g x2, 4p 240, duel 240, royale 160.

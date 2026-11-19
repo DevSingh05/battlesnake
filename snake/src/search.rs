@@ -361,15 +361,23 @@ impl<'a> Searcher<'a> {
             ck[j] = k;
         }
         // Enumerate the joint opponent moves (odometer).
-        let mut idx = [0usize; 16];
+        // OPP_NO_SUICIDE: below the root reply, skip joint moves where a free opponent with another
+        // option dies this turn (real opponents do not trade themselves to take us out). If every
+        // joint move is like that, enumerate again without the filter.
+        let mut filter = self.p.opp_no_suicide != 0 && ply >= 1 && rk > 0;
         let mut best = i32::MAX;
         loop {
+        let mut idx = [0usize; 16];
+        'e: loop {
             let mut moves = base;
             for j in 0..rk {
                 moves[rel[j]] = cand[j][idx[j]];
             }
             let my_len = st.snakes[0].body.len();
             let u = st.advance_undo(self.ctx, &moves[..n]);
+            if filter && (0..rk).any(|j| ck[j] > 1 && !st.snakes[rel[j]].alive) {
+                st.undo(&u);
+            } else {
             // Eat-early bonus: reward eating sooner rather than at the horizon.
             let bonus = if self.p.eat_bonus != 0
                 && self.ctx.mode != crate::board::Mode::Constrictor
@@ -413,11 +421,12 @@ impl<'a> Searcher<'a> {
                 }
                 break;
             }
+            }
             // advance odometer
             let mut j = 0;
             loop {
                 if j == rk {
-                    return best;
+                    break 'e;
                 }
                 idx[j] += 1;
                 if idx[j] < ck[j] {
@@ -427,7 +436,12 @@ impl<'a> Searcher<'a> {
                 j += 1;
             }
         }
-        best
+        if best == i32::MAX && filter && !self.aborted {
+            filter = false;
+            continue;
+        }
+        return best;
+        }
     }
 
     /// Value of root move m: min over the focus sub-searches (or one plain search).
