@@ -124,3 +124,9 @@
   royale +0.035. Not worse anywhere, clearly better in duels. Switched live with tools/switch_live.sh.
 - Next (queue8 on the v7 base): CON_WALLS=1 in constrictor, royale ring/hazard weights, ORDER=1 in duels,
   PARITY_PCT=50 in 4p.
+
+## 18 Nov, queue8 on v7 (50 ms, paired place diff, >0 = candidate better)
+- Constrictor CON_WALLS=1: +0.156 ±0.163 (240 g). Third positive seed; confirming with ORDER=1 too.
+- Royale ring 10/100, RING_K 15, hazard area 8: -0.047 ±0.195 (160 g). Dropped.
+- Duels ORDER=1: +0.167 ±0.125 (240 g). Significant; confirming on seed 25000 plus 4p/royale checks.
+- 4p PARITY_PCT=50: -0.087 ±0.183 (200 g). Dropped.
