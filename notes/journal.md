@@ -155,3 +155,8 @@
 - Constrictor -0.230 ±0.147 (300 g), royale -0.069 ±0.196 (160 g). Worse: once the paranoid search
   proves a loss, maximising survival time beats hoping for a non-coordinated line. Param kept, off.
 - 4p: paired place_diff (base minus cand) = -0.098 ±0.173  (>0 means cand better, n=240)
+
+## 18 Nov, 23:50: queue13, opponents searched (v9 base, 50 ms)
+- 4p MAX_OPP_SEARCH=1: -0.583 ±0.173 (240 g); royale: -0.394 ±0.196 (160 g). Much worse; the
+  Constrictor gain does not carry over (food and space make every opponent matter).
+- 4p MAX_OPP_SEARCH=3: +0.103 ±0.201 (160 g). Confirming at 100 ms plus royale.
