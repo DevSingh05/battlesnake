@@ -136,3 +136,8 @@
 - Constrictor CON_WALLS=1+ORDER=1: +0.125 ±0.171 (240 g). Walls positive on every seed so far.
 - 4p ORDER=1 +0.015 ±0.186 (200 g), royale ORDER=1 +0.067 ±0.233 (120 g): no harm.
 - v8 = v7 + ORDER=1 + CON_WALLS=1, switching live.
+
+## 18 Nov, 21:30: queue10 on v8 (50 ms)
+- Duels FOCUS=1 +0.050 ±0.127; 4p FOCUS=1 -0.158 ±0.179. Dropped.
+- Duels EXT_FORCED=1 +0.142 ±0.126 (240 g). Confirming (seed 35000) plus 4p/royale/constrictor checks.
+- Constrictor CON_MAX_OPP_SEARCH=1 +0.175 ±0.168 (240 g). Confirming together with EXT_FORCED.
