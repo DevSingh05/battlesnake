@@ -14,7 +14,10 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
 ## Oracle hosting (in progress; cloud account name ORACLE_ACCOUNT, region us-ashburn-1; sign in via https://cloud.oracle.com/?tenant=ORACLE_ACCOUNT)
-- **Needs the user:** Oracle console session expired at ~05:30 17 Nov; sign in again in Chrome so retries can continue.
+- 20 Nov 5:15 PM: user OK'd an API key. Key pair in ~/.oci (bs_api_key.pem, config), CLI in ~/.oci/venv, IDs in
+  ~/.oci/bs_env. VCN battlesnake-vcn + subnet + internet gateway made; ingress TCP 22 and 7400 open.
+  `tools/oci_retry.sh` retries A1.Flex 4/24 in AD-1..3 (log work/oci_retry.log, writes work/OCI_INSTANCE on success).
+  Launch calls are rate-limited ("Too many requests") if sent faster than about one a minute.
 - Account made by the user 17 Nov (Free Tier / trial, home region US East Ashburn). Plan: VM.Standard.A1.Flex (Always
   Free-eligible), Ubuntu 24.04, 46.6 GB boot, new VCN, SSH key ~/.ssh/battlesnake_oci. User OK'd starting at 2 OCPU/12 GB
   and resizing to 4/24 later (resize = stop, edit shape, start; disk kept).
