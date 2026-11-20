@@ -1,0 +1,17 @@
+[Unit]
+Description=Battlesnake (local engine on the VM)
+After=network.target
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=PORT=7401 SNAKE_LOG_DIR=/home/ubuntu/live SNAKE_LATENCY_MS=240
+Environment=SNAKE_CON_NO_TRAPPED=1 SNAKE_CON_W_OPP_AREA=10 SNAKE_CON_W_OPP_AREA_SUM=3
+Environment=SNAKE_FOOD_MODE=1 SNAKE_EAT_BONUS=30
+Environment=SNAKE_DUEL_LEN_CAP=10 SNAKE_DUEL_W_LEN=80 SNAKE_DUEL_LEN_LEAD_TARGET=4 SNAKE_DUEL_ONLY_2P=1
+Environment=SNAKE_DUEL_OPP_RADIUS=30 SNAKE_CON_ROOT_CENTER=40
+Environment=SNAKE_ORDER=1 SNAKE_CON_WALLS=1 SNAKE_CON_MAX_OPP_SEARCH=1
+ExecStart=/home/ubuntu/snake/target/release/snake
+Restart=always
+RestartSec=1
+[Install]
+WantedBy=multi-user.target

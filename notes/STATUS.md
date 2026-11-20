@@ -14,6 +14,16 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
 ## Oracle hosting (in progress; cloud account name ORACLE_ACCOUNT, region us-ashburn-1; sign in via https://cloud.oracle.com/?tenant=ORACLE_ACCOUNT)
+- **Live host since 5:35 PM 20 Nov: Oracle VM bs-micro** (VM.Standard.E2.1.Micro, AD-3, Always Free, Ubuntu 24.04,
+  VM_IP, `ssh -i ~/.ssh/battlesnake_oci ubuntu@VM_IP`). Arena URL http://VM_IP:7400.
+  On it: `snake-local` (systemd, v9 settings, port 7401, LATENCY_MS=240, logs ~/live) and `snake-proxy`
+  (tools/cloud/proxy.py, port 7400): each /move goes to the laptop (reverse SSH tunnel on 7402, started by
+  `tools/rtunnel.sh`) and to the VM engine; the laptop's answer wins if it arrives within 440 ms, else the VM's.
+  The VM is ~11x slower than the laptop (bench 200 ms: depth 5.8 vs 7.7). Laptop link is OFF (user: "dont use
+  laptop rn", work/STOP_RTUNNEL exists); to turn on: rm work/STOP_RTUNNEL; nohup tools/rtunnel.sh &.
+  ARM retry loop runs on the VM (~/oci_retry.sh, log ~/work/oci_retry.log, success -> ~/work/OCI_INSTANCE).
+  To deploy a new build to the VM: rsync snake/ (no target), cargo build --release there, edit
+  /etc/systemd/system/snake-local.service env, systemctl restart snake-local.
 - 20 Nov 5:15 PM: user OK'd an API key. Key pair in ~/.oci (bs_api_key.pem, config), CLI in ~/.oci/venv, IDs in
   ~/.oci/bs_env. VCN battlesnake-vcn + subnet + internet gateway made; ingress TCP 22 and 7400 open.
   `tools/oci_retry.sh` retries A1.Flex 4/24 in AD-1..3 (log work/oci_retry.log, writes work/OCI_INSTANCE on success).

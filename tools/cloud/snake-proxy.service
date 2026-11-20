@@ -1,0 +1,10 @@
+[Unit]
+Description=Battlesnake front door (home laptop first, local engine as fallback)
+After=network.target
+[Service]
+User=ubuntu
+ExecStart=/usr/bin/python3 -u /home/ubuntu/proxy.py
+Restart=always
+RestartSec=1
+[Install]
+WantedBy=multi-user.target
