@@ -14,8 +14,8 @@ while [ ! -f work/STOP_WATCHDOG ]; do
     SNAKE_LATENCY_MS=${SNAKE_LATENCY_MS:-220} PORT=7400 SNAKE_LOG_DIR=replays/live/$TAG nohup $BIN >> work/server_$TAG.log 2>&1 &
     sleep 2
   fi
-  URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' work/tunnel.log 2>/dev/null | head -1)
-  if [ -n "$URL" ] && curl -s -m 8 "$URL/" > /dev/null; then
+  URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' work/tunnel.log 2>/dev/null | grep -v '//api\.' | head -1)
+  if [ -n "$URL" ] && curl -sf -m 8 "$URL/" > /dev/null; then
     fails=0; [ "$(cat work/TUNNEL_URL 2>/dev/null)" = "$URL" ] || echo $URL > work/TUNNEL_URL
   else
     fails=$((fails+1))
