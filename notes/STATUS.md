@@ -19,7 +19,7 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   On it: `snake-local` (systemd, v9 settings, port 7401, LATENCY_MS=240, logs ~/live) and `snake-proxy`
   (tools/cloud/proxy.py, port 7400): each /move goes to the laptop (reverse SSH tunnel on 7402, started by
   `tools/rtunnel.sh`) and to the VM engine; the laptop's answer wins if it arrives within 440 ms, else the VM's.
-  The VM is ~11x slower than the laptop (bench 200 ms: depth 5.8 vs 7.7). Laptop link is OFF (user: "dont use
+  The VM is ~11x slower than the laptop (bench 200 ms: depth 5.8 vs 7.7). Laptop link ON since 5:50 PM 20 Nov (one core while a game is on). Off = touch work/STOP_RTUNNEL (was off: "dont use
   laptop rn", work/STOP_RTUNNEL exists); to turn on: rm work/STOP_RTUNNEL; nohup tools/rtunnel.sh &.
   ARM retry loop runs on the VM (~/oci_retry.sh, log ~/work/oci_retry.log, success -> ~/work/OCI_INSTANCE).
   To deploy a new build to the VM: rsync snake/ (no target), cargo build --release there, edit

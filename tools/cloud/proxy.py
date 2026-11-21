@@ -11,7 +11,7 @@ import asyncio, time, sys
 
 HOME = ("127.0.0.1", 7402)
 LOCAL = ("127.0.0.1", 7401)
-HOME_DEADLINE = 0.44
+HOME_DEADLINE = 0.39
 stats = {"home": 0, "local": 0, "fail": 0}
 
 
