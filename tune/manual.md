@@ -5,3 +5,5 @@ Candidate vs current settings, paired placement difference (>0 = candidate bette
 | When (UTC) | Mode | Change | Games | Diff |
 |---|---|---|---|---|
 | 29 Nov 00:58 | constrictor | CON_NO_TRAPPED=0 | 960 | -0.055 ±0.090 |
+| 29 Nov 01:04 | royale | (same settings, noise check) | 480 | +0.002 ±0.148 |
+| 29 Nov 01:03 | duel | ORDER=0 | 320 | -0.150 ±0.108 |

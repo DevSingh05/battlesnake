@@ -49,7 +49,9 @@ jobs:
           key: arena-${{ runner.os }}-${{ hashFiles('snake/Cargo.lock', 'snake/src/**') }}
           restore-keys: arena-${{ runner.os }}-
       - name: Build arena
-        run: cd snake && cargo build --release --bin arena
+        run: cd snake && cargo build --release --bin arena --bin bench
+      - name: Runner speed
+        run: cd snake && target/release/bench --ms 50 --limit 20 --params FOOD_MODE=1,EAT_BONUS=30,ORDER=1 | tail -1
       - name: Play
         env:
           ARGV: ${{ toJSON(matrix.shard.argv) }}
@@ -73,12 +75,17 @@ jobs:
           path: results
       - name: Judge and record
         run: |
-          rm -f tune/last.txt
-          python3 tools/tuner.py judge results
-          [ -f tune/last.txt ] || exit 0
           git config user.name "DevSingh05"
           git config user.email "144313105+DevSingh05@users.noreply.github.com"
-          MSG="tune: $(cat tune/last.txt)"
-          git add tune
-          git commit -q -m "$MSG"
-          for i in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + 5)); done
+          # Judge on top of the newest main; if someone else pushed meanwhile, start over from their state.
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            rm -f tune/last.txt
+            python3 tools/tuner.py judge results
+            [ -f tune/last.txt ] || exit 0
+            git add tune
+            git commit -q -m "tune: $(cat tune/last.txt)"
+            git push -q && exit 0
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
