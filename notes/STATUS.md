@@ -13,9 +13,9 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   kept up by tools/watchdog.sh; public via a Cloudflare quick tunnel (URL in work/tunnel.log; if it changes, edit the
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
-## Oracle hosting (in progress; cloud account name ORACLE_ACCOUNT, region us-ashburn-1; sign in via https://cloud.oracle.com/?tenant=ORACLE_ACCOUNT)
+## Oracle hosting (region us-ashburn-1; account name and VM address are in ~/.oci/bs_env, not in this repo)
 - **Live host since 5:35 PM 20 Nov: Oracle VM bs-micro** (VM.Standard.E2.1.Micro, AD-3, Always Free, Ubuntu 24.04,
-  VM_IP, `ssh -i ~/.ssh/battlesnake_oci ubuntu@VM_IP`). Arena URL http://VM_IP:7400.
+  address = MICRO_IP in ~/.oci/bs_env, `ssh -i ~/.ssh/battlesnake_oci ubuntu@$MICRO_IP`). Arena URL http://$MICRO_IP:7400.
   On it: `snake-local` (systemd, v9 settings, port 7401, LATENCY_MS=240, logs ~/live) and `snake-proxy`
   (tools/cloud/proxy.py, port 7400): each /move goes to the laptop (reverse SSH tunnel on 7402, started by
   `tools/rtunnel.sh`) and to the VM engine; the laptop's answer wins if it arrives within 440 ms, else the VM's.
