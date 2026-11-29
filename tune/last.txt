@@ -1,1 +1,1 @@
-manual constrictor CON_NO_TRAPPED=0: -0.055 ±0.090 (960 games)
+manual constrictor CON_MAX_OPP_SEARCH=2: -0.237 ±0.094 (960 games)
