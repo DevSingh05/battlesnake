@@ -228,3 +228,17 @@
   safe move.
 - Running royale 240 games each: ROYALE_W_HEALTH=30, =100, =100+FOOD_HAZARD_COST=1.
 - tools/live_report.py: skips partial JSON lines.
+
+## 28 Nov, 8:15 PM: repo public, self-tuning loop on GitHub Actions
+- Repo made public after a history scrub (host details, commit email -> GitHub no-reply). Backup bundle kept outside the repo.
+- `tools/tuner.py` + `.github/workflows/tune.yml`: every 3 h one candidate (single mode-specific setting) vs the
+  current settings on 8 runners (4 cores each, 1.2-1.6 M nodes/s vs laptop 1.76 M at 50 ms). 4-player modes: half the
+  shards 2 cand + 2 base, half 1 cand + 1 base + 2 older settings. Screen (<= 3 cycles pooled, 95% interval above 0)
+  then an independent confirm (<= 2 cycles, one-sided 90%). Simulated: no-effect change promoted 0.5%, +0.10 87%.
+  Promotions go to tune/live.env; the VM applies it via cron (tools/cloud/apply_live.sh). Laptop engine does not
+  read live.env yet.
+- Manual tests through the same workflow (`gh workflow run tune.yml -f mode=... -f change=...`, results in
+  tune/manual.md). Validation: royale same-vs-same +0.002 ±0.148; duel ORDER=0 -0.150 ±0.108; constrictor
+  CON_MAX_OPP_SEARCH=2 -0.237 ±0.094; constrictor CON_NO_TRAPPED=0 only -0.055 ±0.090 (2v2 shards neutral, field
+  shards about -0.13; the laptop's -0.204 did not reproduce).
+- ARM retry loop on the VM now cycles 4/24, 2/12, 1/6 in each AD; still out of capacity.
