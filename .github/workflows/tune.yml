@@ -1,0 +1,75 @@
+name: tune
+# Self-tuning loop: one candidate setting per cycle, played against the current settings.
+# See tools/tuner.py and tune/log.md.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+concurrency:
+  group: tune
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.p.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 tools/tuner.py plan
+  play:
+    needs: plan
+    if: ${{ !fromJSON(needs.plan.outputs.plan).skip }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.plan.outputs.plan).seeds }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            snake/target
+          key: arena-${{ runner.os }}-${{ hashFiles('snake/Cargo.lock', 'snake/src/**') }}
+          restore-keys: arena-${{ runner.os }}-
+      - name: Build arena
+        run: cd snake && cargo build --release --bin arena
+      - name: Play
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
+        run: |
+          mkdir -p out
+          ARGS=$(echo "$PLAN" | jq -r .args)
+          GAMES=$(echo "$PLAN" | jq -r .games)
+          CAND=$(echo "$PLAN" | jq -r .cand)
+          BASE=$(echo "$PLAN" | jq -r .base)
+          snake/target/release/arena --ms 50 --jobs 4 --games $GAMES $ARGS --seed ${{ matrix.seed }} \
+            --bot "cand:$CAND" --bot "base:$BASE" | tee out/shard_${{ matrix.seed }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.seed }}
+          path: out/
+  judge:
+    needs: [plan, play]
+    if: ${{ always() && !fromJSON(needs.plan.outputs.plan).skip }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+      - name: Judge and record
+        run: |
+          python3 tools/tuner.py plan > /dev/null
+          python3 tools/tuner.py judge results
+          git config user.name "DevSingh05"
+          git config user.email "144313105+DevSingh05@users.noreply.github.com"
+          git add tune
+          git commit -m "tune: $(tail -1 tune/log.md | awk -F'|' '{gsub(/^ +| +$/,"",$3); gsub(/^ +| +$/,"",$4); gsub(/^ +| +$/,"",$7); print $3" "$4" "$7}')" || exit 0
+          git pull --rebase -q && git push -q

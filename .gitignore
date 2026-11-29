@@ -24,3 +24,4 @@ replays/
 # Built binaries in frozen variants (rebuild from their src)
 variants/*/snake
 variants/*/snake.bin
+tools/__pycache__/
