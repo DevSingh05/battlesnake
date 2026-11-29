@@ -1,15 +1,25 @@
 name: tune
 # Self-tuning loop: one candidate setting per cycle, played against the current settings.
-# See tools/tuner.py and tune/log.md.
+# See tools/tuner.py, tune/log.md and tune/manual.md.
 on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Manual test: mode (royale, duel, constrictor, standard). Empty = normal tuning cycle"
+        default: ""
+      change:
+        description: "Manual test: KEY=V,KEY=V (empty = same settings both sides, a noise check)"
+        default: ""
 concurrency:
-  group: tune
+  group: tune-${{ inputs.mode != '' && github.run_id || 'auto' }}
   cancel-in-progress: false
 permissions:
   contents: write
+env:
+  TUNE_MANUAL_MODE: ${{ inputs.mode }}
+  TUNE_MANUAL_CHANGE: ${{ inputs.change }}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -23,11 +33,11 @@ jobs:
     needs: plan
     if: ${{ !fromJSON(needs.plan.outputs.plan).skip }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        seed: ${{ fromJSON(needs.plan.outputs.plan).seeds }}
+        shard: ${{ fromJSON(needs.plan.outputs.plan).shards }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -42,22 +52,19 @@ jobs:
         run: cd snake && cargo build --release --bin arena
       - name: Play
         env:
-          PLAN: ${{ needs.plan.outputs.plan }}
+          ARGV: ${{ toJSON(matrix.shard.argv) }}
         run: |
           mkdir -p out
-          ARGS=$(echo "$PLAN" | jq -r .args)
-          GAMES=$(echo "$PLAN" | jq -r .games)
-          CAND=$(echo "$PLAN" | jq -r .cand)
-          BASE=$(echo "$PLAN" | jq -r .base)
-          snake/target/release/arena --ms 50 --jobs 4 --games $GAMES $ARGS --seed ${{ matrix.seed }} \
-            --bot "cand:$CAND" --bot "base:$BASE" | tee out/shard_${{ matrix.seed }}.txt
+          mapfile -t A < <(echo "$ARGV" | jq -r '.[]')
+          echo "cores: $(nproc)"
+          snake/target/release/arena --ms 50 --jobs "$(nproc)" "${A[@]}" | tee out/shard_${{ matrix.shard.id }}.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: shard-${{ matrix.seed }}
+          name: shard-${{ matrix.shard.id }}
           path: out/
   judge:
     needs: [plan, play]
-    if: ${{ always() && !fromJSON(needs.plan.outputs.plan).skip }}
+    if: ${{ always() && !cancelled() && !fromJSON(needs.plan.outputs.plan).skip }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,10 +73,12 @@ jobs:
           path: results
       - name: Judge and record
         run: |
-          python3 tools/tuner.py plan > /dev/null
+          rm -f tune/last.txt
           python3 tools/tuner.py judge results
+          [ -f tune/last.txt ] || exit 0
           git config user.name "DevSingh05"
           git config user.email "144313105+DevSingh05@users.noreply.github.com"
+          MSG="tune: $(cat tune/last.txt)"
           git add tune
-          git commit -m "tune: $(tail -1 tune/log.md | awk -F'|' '{gsub(/^ +| +$/,"",$3); gsub(/^ +| +$/,"",$4); gsub(/^ +| +$/,"",$7); print $3" "$4" "$7}')" || exit 0
-          git pull --rebase -q && git push -q
+          git commit -q -m "$MSG"
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + 5)); done

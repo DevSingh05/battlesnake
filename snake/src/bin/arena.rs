@@ -147,6 +147,7 @@ fn main() {
     // per bot: games, wins, sum placement, seats
     let stats = Arc::new(Mutex::new(vec![(0usize, 0f64, 0f64); nb]));
     // Per game: mean placement of bot 1 minus mean placement of bot 0 (paired; >0 = bot 0 better).
+    // Further bots (if any) are field opponents; games without both bot 0 and bot 1 are skipped.
     let diffs = Arc::new(Mutex::new(Vec::<f64>::new()));
     let next = Arc::new(AtomicUsize::new(0));
     let t0 = Instant::now();
@@ -174,7 +175,7 @@ fn main() {
                 }
                 s[b].2 += place[seat];
             }
-            if nb == 2 {
+            if nb >= 2 {
                 let mean = |b: usize| {
                     let v: Vec<f64> = (0..players).filter(|&j| seat_bot[j] == b).map(|j| place[j]).collect();
                     if v.is_empty() { None } else { Some(v.iter().sum::<f64>() / v.len() as f64) }
