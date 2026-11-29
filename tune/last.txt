@@ -1,0 +1,1 @@
+manual constrictor CON_NO_TRAPPED=0: -0.055 ±0.090 (960 games)
