@@ -1,1 +1,1 @@
-manual constrictor CON_MAX_OPP_SEARCH=2: -0.237 ±0.094 (960 games)
+royale ROYALE_W_HEALTH=30 [screen]: +0.304 ±0.147 (480 games) -> passed screen

@@ -1,0 +1,7 @@
+# Tuning log
+
+Paired placement difference, candidate vs current settings (>0 = candidate better), 95% interval, pooled over the rounds of a stage.
+
+| When (UTC) | Mode | Change | Stage | Games | Diff | Verdict |
+|---|---|---|---|---|---|---|
+| 29 Nov 15:42 | royale | ROYALE_W_HEALTH=30 | screen | 480 | +0.304 ±0.147 | passed screen |
