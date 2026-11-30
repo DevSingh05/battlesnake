@@ -4,7 +4,7 @@
   "duel": "CON_NO_TRAPPED=1,CON_W_OPP_AREA=10,CON_W_OPP_AREA_SUM=3,FOOD_MODE=1,EAT_BONUS=30,DUEL_LEN_CAP=10,DUEL_W_LEN=80,DUEL_LEN_LEAD_TARGET=4,DUEL_ONLY_2P=1,DUEL_OPP_RADIUS=30,CON_ROOT_CENTER=40,ORDER=1,CON_WALLS=1,CON_MAX_OPP_SEARCH=1",
   "constrictor": "CON_NO_TRAPPED=1,CON_W_OPP_AREA=10,CON_W_OPP_AREA_SUM=3,FOOD_MODE=1,EAT_BONUS=30,DUEL_LEN_CAP=10,DUEL_W_LEN=80,DUEL_LEN_LEAD_TARGET=4,DUEL_ONLY_2P=1,DUEL_OPP_RADIUS=30,CON_ROOT_CENTER=40,ORDER=1,CON_WALLS=1,CON_MAX_OPP_SEARCH=1"
  },
- "rot": 2,
+ "rot": 3,
  "tried": {
   "royale": [
    "ROYALE_W_HEALTH=30"
@@ -14,7 +14,17 @@
   ],
   "constrictor": []
  },
- "pending": null,
- "seed": 524000,
- "cycle": 3
+ "pending": {
+  "mode": "royale",
+  "key": "ROYALE_W_HEALTH",
+  "value": 100,
+  "stage": "confirm",
+  "rounds": 0,
+  "n": 0,
+  "sum": 0.0,
+  "v": 0.0,
+  "screen": "+0.254 \u00b10.152"
+ },
+ "seed": 532000,
+ "cycle": 4
 }

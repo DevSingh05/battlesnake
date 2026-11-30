@@ -7,3 +7,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 29 Nov 15:42 | royale | ROYALE_W_HEALTH=30 | screen | 480 | +0.304 ±0.147 | passed screen |
 | 29 Nov 21:09 | royale | ROYALE_W_HEALTH=30 | confirm | 480 | +0.373 ±0.153 | PROMOTED |
 | 30 Nov 02:52 | duel | DUEL_HUNGER_HEALTH=60 | screen | 320 | +0.016 ±0.110 | rejected |
+| 30 Nov 14:02 | royale | ROYALE_W_HEALTH=100 | screen | 480 | +0.254 ±0.152 | passed screen |
