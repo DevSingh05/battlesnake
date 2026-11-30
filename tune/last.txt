@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=30 [confirm]: +0.373 ±0.153 (480 games) -> PROMOTED
+duel DUEL_HUNGER_HEALTH=60 [screen]: +0.016 ±0.110 (320 games) -> rejected
