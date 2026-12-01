@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=100 [screen]: +0.254 ±0.152 (480 games) -> passed screen
+royale ROYALE_W_HEALTH=100 [confirm]: +0.084 ±0.150 (480 games) -> needs more games

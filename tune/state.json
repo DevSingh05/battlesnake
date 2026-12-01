@@ -19,12 +19,12 @@
   "key": "ROYALE_W_HEALTH",
   "value": 100,
   "stage": "confirm",
-  "rounds": 0,
-  "n": 0,
-  "sum": 0.0,
-  "v": 0.0,
+  "rounds": 1,
+  "n": 480,
+  "sum": 40.5,
+  "v": 5164.401599999999,
   "screen": "+0.254 \u00b10.152"
  },
- "seed": 532000,
- "cycle": 4
+ "seed": 540000,
+ "cycle": 5
 }
