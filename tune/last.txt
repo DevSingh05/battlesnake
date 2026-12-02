@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=100 [confirm]: +0.084 ±0.150 (480 games) -> needs more games
+royale ROYALE_W_HEALTH=100 [confirm]: +0.157 ±0.106 (960 games) -> PROMOTED
