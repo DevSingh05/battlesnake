@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=30 [screen]: -0.227 ±0.145 (480 games) -> rejected
+duel DUEL_HUNGER_HEALTH=25 [screen]: -0.006 ±0.109 (320 games) -> rejected
