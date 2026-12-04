@@ -1,1 +1,1 @@
-constrictor CON_W_OPP_AREA=15 [screen]: -0.012 ±0.091 (960 games) -> rejected
+royale ROYALE_W_HEALTH=30 [screen]: -0.227 ±0.145 (480 games) -> rejected
