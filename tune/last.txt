@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=60 [confirm]: +0.176 ±0.150 (480 games) -> PROMOTED
+constrictor CON_W_OPP_AREA=6 [screen]: -0.050 ±0.091 (960 games) -> rejected
