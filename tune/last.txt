@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=60 [screen]: +0.233 ±0.147 (480 games) -> passed screen
+royale ROYALE_W_HEALTH=60 [confirm]: +0.176 ±0.150 (480 games) -> PROMOTED
