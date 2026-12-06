@@ -1,1 +1,1 @@
-manual standard LEN_CAP=10: +0.033 ±0.174 (400 games)
+manual standard EAT_BONUS=60: +0.094 ±0.172 (400 games)

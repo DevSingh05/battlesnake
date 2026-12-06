@@ -9,3 +9,4 @@ Candidate vs current settings, paired placement difference (>0 = candidate bette
 | 29 Nov 01:03 | duel | ORDER=0 | 320 | -0.150 ±0.108 |
 | 29 Nov 01:09 | constrictor | CON_MAX_OPP_SEARCH=2 | 960 | -0.237 ±0.094 |
 | 06 Dec 21:27 | standard | LEN_CAP=10 | 400 | +0.033 ±0.174 |
+| 06 Dec 21:27 | standard | EAT_BONUS=60 | 400 | +0.094 ±0.172 |
