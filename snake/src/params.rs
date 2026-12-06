@@ -108,6 +108,9 @@ pub struct Params {
     pub duel_w_food_dist: i32,
     pub duel_eat_bonus: i32,
     pub duel_len_lead_target: i32,
+    /// Duel overrides for w_len_raw / len_soft_cap (-1 = inherit).
+    pub duel_w_len_raw: i32,
+    pub duel_len_soft_cap: i32,
     /// 1 = server applies the DUEL_* overrides only in games that STARTED with 2 snakes (real Duels),
     /// not in 4-player games reduced to 1v1. Server-side only (main.rs); 0 = off.
     pub duel_only_2p: i32,
@@ -220,6 +223,8 @@ impl Default for Params {
             duel_w_food_dist: -1,
             duel_eat_bonus: -1,
             duel_len_lead_target: -1,
+            duel_w_len_raw: -1,
+            duel_len_soft_cap: -1,
             duel_only_2p: 0,
             duel_draw: 0,
             duel_draw_score: -500,
@@ -268,7 +273,7 @@ impl Params {
        duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
        food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
        food_hazard_cost, royale_food_mode, royale_eat_bonus, food_empty_dist,
-       duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score,
+       duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_w_len_raw, duel_len_soft_cap, duel_draw, duel_draw_score,
        duel_only_2p, order, focus, focus_reach, max_focus, ext, ext_dist, ext_forced,
        smart_default, partial, time_pct);
 }
@@ -293,6 +298,14 @@ impl Params {
         }
         if alive == 2 && self.duel_len_lead_target >= 0 {
             q.len_lead_target = self.duel_len_lead_target;
+            changed = true;
+        }
+        if alive == 2 && self.duel_w_len_raw >= 0 {
+            q.w_len_raw = self.duel_w_len_raw;
+            changed = true;
+        }
+        if alive == 2 && self.duel_len_soft_cap >= 0 {
+            q.len_soft_cap = self.duel_len_soft_cap;
             changed = true;
         }
         if mode == Mode::Royale {
@@ -354,7 +367,7 @@ impl Params {
             duel_len_cap, w_aggr, aggr_lead, duel_hunger_health, food_mode, food_contest,
             food_far, parity_pct, eat_bonus, eat_decay_pct, w_tail_ctrl,
             food_hazard_cost, royale_food_mode, royale_eat_bonus, food_empty_dist,
-            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_draw, duel_draw_score, duel_only_2p,
+            duel_w_food_dist, duel_eat_bonus, duel_len_lead_target, duel_w_len_raw, duel_len_soft_cap, duel_draw, duel_draw_score, duel_only_2p,
             order, focus, focus_reach, max_focus, ext, ext_dist, ext_forced, smart_default,
             partial, time_pct
         );
@@ -374,6 +387,8 @@ impl Params {
         q.duel_w_food_dist = -1;
         q.duel_eat_bonus = -1;
         q.duel_len_lead_target = -1;
+        q.duel_w_len_raw = -1;
+        q.duel_len_soft_cap = -1;
         q
     }
 }
