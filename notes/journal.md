@@ -250,3 +250,17 @@
 - Laptop is out of the path (no server, tunnel or watchdog running).
 - Tuner so far: 19 cycles, Royale health weight promoted 30, then 100, then 60 (each beat the previous in screen and
   confirm); live.env is applied on both machines.
+
+## 6 Dec, 5:13 PM: more think time, growth settings promoted, parallel root tried
+- Ladder (public leaderboards): Standard 53.4 (#27 of 52), Duels 42.0 (#19), Royale 35.1 (#17), Constrictor 25.5 (#15).
+- ARM live: SNAKE_LATENCY_MS 240 -> 140 (think 360 ms). Network overhead over 55k moves: >100 ms in 0.11%, >140 ms in
+  0.016%. First 2064 moves at 360 ms: latency p99 425, max 451. Proxy HOME_DEADLINE 0.47.
+- Parallel root search (THREADS=3, optional ASP seed): same moves at fixed depth, but only 1.16-1.24x faster to depth
+  (one root move dominates). Left off; needs splitting below the root to be worth the cores.
+- Live losses, last 4 days: Standard 68% of losses we are 5+ shorter than the longest snake (longest in 2%); Royale 37%.
+  LEN_CAP=4 clamps the length term, so there is no pull to grow once far behind.
+- GitHub manual tests (standard 400 games each): LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30,EAT_BONUS=60 +0.251 ±0.166 and
+  +0.155 ±0.167 (pooled about +0.20 ±0.12); royale +0.040 ±0.153; duel -0.075 / -0.119 (hurts), so added
+  DUEL_W_LEN_RAW / DUEL_LEN_SOFT_CAP and kept duel at 5 / 20 / DUEL_EAT_BONUS=30 (duel play identical at fixed depth).
+  Promoted by hand into tune/state.json bases and tune/live.env.
+- ARM spare cores: ~/armq.sh runs test batches at nice 19, 3 jobs, 100 ms; results in ~/arm_results.md.
