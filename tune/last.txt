@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=30 [screen]: -0.049 ±0.149 (480 games) -> rejected
+duel DUEL_W_LEN=120 [screen]: -0.081 ±0.110 (320 games) -> rejected
