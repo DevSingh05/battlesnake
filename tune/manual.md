@@ -11,3 +11,4 @@ Candidate vs current settings, paired placement difference (>0 = candidate bette
 | 06 Dec 21:27 | standard | LEN_CAP=10 | 400 | +0.033 ±0.174 |
 | 06 Dec 21:27 | standard | EAT_BONUS=60 | 400 | +0.094 ±0.172 |
 | 06 Dec 21:27 | standard | W_LEN_RAW=20,LEN_SOFT_CAP=30 | 400 | +0.085 ±0.162 |
+| 06 Dec 21:27 | standard | LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30 | 400 | +0.144 ±0.165 |

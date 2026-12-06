@@ -1,1 +1,1 @@
-manual standard W_LEN_RAW=20,LEN_SOFT_CAP=30: +0.085 ±0.162 (400 games)
+manual standard LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30: +0.144 ±0.165 (400 games)
