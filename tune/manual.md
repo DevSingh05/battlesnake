@@ -17,3 +17,4 @@ Candidate vs current settings, paired placement difference (>0 = candidate bette
 | 06 Dec 21:52 | standard | LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30,EAT_BONUS=60 | 400 | +0.251 ±0.166 |
 | 06 Dec 21:53 | standard | LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30 | 400 | +0.048 ±0.171 |
 | 06 Dec 21:56 | royale | LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30,EAT_BONUS=60 | 480 | +0.040 ±0.153 |
+| 06 Dec 22:04 | duel | LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30,EAT_BONUS=60 | 320 | -0.075 ±0.109 |
