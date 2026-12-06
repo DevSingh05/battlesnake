@@ -242,3 +242,11 @@
   CON_MAX_OPP_SEARCH=2 -0.237 ±0.094; constrictor CON_NO_TRAPPED=0 only -0.055 ±0.090 (2v2 shards neutral, field
   shards about -0.13; the laptop's -0.204 did not reproduce).
 - ARM retry loop on the VM now cycles 4/24, 2/12, 1/6 in each AD; still out of capacity.
+
+## 6 Dec, 1:47 AM: ARM machine live
+- Retry loop got a 4-core / 24 GB ARM machine on try 3169 (2 Dec 03:30 UTC, AD-1). Built the snake there
+  (1.45 M nodes/s vs 1.76 M on the laptop, micro was about 11x slower) and pointed the micro's proxy at it over
+  the private network. First 400 live moves: all answered by the ARM machine, 0 fallbacks.
+- Laptop is out of the path (no server, tunnel or watchdog running).
+- Tuner so far: 19 cycles, Royale health weight promoted 30, then 100, then 60 (each beat the previous in screen and
+  confirm); live.env is applied on both machines.

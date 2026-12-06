@@ -14,6 +14,13 @@ Learned eval / MCTS stays on the list for when the search + heuristics gains fla
   snake URL on the arena). Games logged to replays/live/<build>/; summary: `python3 tools/live_report.py`.
 
 ## Oracle hosting (region us-ashburn-1; account name and VM address are in ~/.oci/bs_env, not in this repo)
+- **ARM machine landed 2 Dec 03:30 UTC, live since 6 Dec** (VM.Standard.A1.Flex 4 cores / 24 GB, AD-1, Always Free,
+  50 GB boot volume, instance name `battlesnake`; public address is ARM_IP in ~/.oci/bs_env, private 10.0.0.250).
+  Repo cloned at ~/bs, built there, service `snake-local` on port 7400 (same env as the micro, reads ~/live.env,
+  cron apply_live.sh every 10 min). Bench at 280 ms: 1.45 M nodes/s, depth 7.4 (laptop 1.76 M).
+  The arena URL is unchanged: the micro's proxy now sends each move to the ARM machine over the private network
+  (2 ms) and falls back to the micro's own engine. The laptop is no longer in the path; nothing runs on it.
+  To do: keep the ARM machine above Oracle's idle threshold (run tuning games there at low priority).
 - **Live host since 5:35 PM 20 Nov: Oracle VM bs-micro** (VM.Standard.E2.1.Micro, AD-3, Always Free, Ubuntu 24.04,
   address = MICRO_IP in ~/.oci/bs_env, `ssh -i ~/.ssh/battlesnake_oci ubuntu@$MICRO_IP`). Arena URL http://$MICRO_IP:7400.
   On it: `snake-local` (systemd, v9 settings, port 7401, LATENCY_MS=240, logs ~/live) and `snake-proxy`

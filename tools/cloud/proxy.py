@@ -9,7 +9,7 @@ So the snake stays online when the laptop sleeps and plays at laptop strength wh
 """
 import asyncio, time, sys
 
-HOME = ("127.0.0.1", 7402)
+HOME = ("10.0.0.250", 7400)  # ARM machine, private address
 LOCAL = ("127.0.0.1", 7401)
 HOME_DEADLINE = 0.39
 stats = {"home": 0, "local": 0, "fail": 0}
