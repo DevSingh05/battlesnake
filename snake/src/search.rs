@@ -11,6 +11,7 @@
 use crate::board::{Ctx, Dir, State, DIRS, MAX_SNAKES, NONE};
 use crate::eval::{evaluate, LOSS, WIN};
 use crate::params::Params;
+use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::Instant;
 
 pub struct SearchResult {
@@ -40,6 +41,8 @@ struct Searcher<'a> {
     killer_opp: [[u8; MAX_SNAKES]; MAX_PLY],
     /// History counters, indexed [snake * cells + head cell][dir].
     hist: Vec<[u32; 4]>,
+    /// Parallel root search: best root value found so far at this depth by any thread.
+    shared_alpha: Option<&'a AtomicI32>,
 }
 
 impl<'a> Searcher<'a> {
@@ -54,6 +57,7 @@ impl<'a> Searcher<'a> {
             killer_me: [NO_MOVE; MAX_PLY],
             killer_opp: [[NO_MOVE; MAX_SNAKES]; MAX_PLY],
             hist: if p.order != 0 { vec![[0; 4]; n * ctx.cells()] } else { Vec::new() },
+            shared_alpha: None,
         }
     }
 
@@ -315,7 +319,7 @@ impl<'a> Searcher<'a> {
         best
     }
 
-    fn min_node(&mut self, st: &mut State, blk: &Blk, my: Dir, depth: u32, ply: i32, alpha: i32, mut beta: i32, ext: u32) -> i32 {
+    fn min_node(&mut self, st: &mut State, blk: &Blk, my: Dir, depth: u32, ply: i32, mut alpha: i32, mut beta: i32, ext: u32) -> i32 {
         let n = st.snakes.len();
         let (rel, rk) = self.free_opponents(st, ply);
         let mut base = [Dir::Up; 16];
@@ -372,6 +376,18 @@ impl<'a> Searcher<'a> {
             let mut moves = base;
             for j in 0..rk {
                 moves[rel[j]] = cand[j][idx[j]];
+            }
+            if ply == 0 {
+                // Parallel root: pick up a better bound found by another root move's thread.
+                if let Some(sa) = self.shared_alpha {
+                    let a = sa.load(Ordering::Relaxed);
+                    if a > i32::MIN + 1 && a - 1 > alpha {
+                        alpha = a - 1;
+                        if alpha >= beta {
+                            return best.min(beta);
+                        }
+                    }
+                }
             }
             let my_len = st.snakes[0].body.len();
             let u = st.advance_undo(self.ctx, &moves[..n]);
@@ -581,9 +597,71 @@ fn choose_move_inner(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Se
             focus = v.iter().take(p.max_focus.max(1)).map(|x| x.1).collect();
         }
     }
+    let par = p.threads > 1 && root.len() > 1 && p.root_full == 0;
+    // Parallel root: one searcher (own state copy, killers, history, focus order) per root move.
+    let shared = AtomicI32::new(i32::MIN + 1);
+    let mut slots: Vec<(Dir, Searcher, State, Vec<usize>)> = if par {
+        root.iter()
+            .map(|&m| {
+                let mut sr = Searcher::new(ctx, p, deadline, st.snakes.len());
+                sr.shared_alpha = Some(&shared);
+                (m, sr, st.clone(), focus.clone())
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     let mut depth = 1;
+    let mut no_seed = false;
     while depth <= p.max_depth {
         let mut scores: Vec<(Dir, i32)> = Vec::with_capacity(root.len());
+        if par {
+            let sane = result.score > crate::eval::LOSS + 1000 && result.score < WIN - 1000;
+            let seed = if p.asp > 0 && depth >= 3 && sane && !no_seed { result.score - p.asp } else { i32::MIN + 1 };
+            no_seed = false;
+            shared.store(seed, Ordering::Relaxed);
+            let mut out: Vec<Option<i32>> = vec![None; root.len()];
+            std::thread::scope(|sc| {
+                let shared = &shared;
+                let mut hs = Vec::new();
+                for (m, sr, wst, fc) in slots.iter_mut() {
+                    let k = root.iter().position(|x| x == m).unwrap();
+                    hs.push((k, sc.spawn(move || {
+                        let v = sr.root_value(wst, *m, depth, i32::MIN + 1, fc);
+                        if sr.aborted {
+                            None
+                        } else {
+                            shared.fetch_max(v, Ordering::Relaxed);
+                            Some(v)
+                        }
+                    })));
+                }
+                for (k, h) in hs {
+                    out[k] = h.join().unwrap();
+                }
+            });
+            s.nodes = slots.iter().map(|x| x.1.nodes).sum();
+            if out.iter().any(|x| x.is_none()) {
+                s.aborted = true;
+                // Keep the completed prefix semantics: only usable if the previous best finished.
+                if out[0].is_some() {
+                    for (k, v) in out.iter().enumerate() {
+                        if let Some(v) = v {
+                            scores.push((root[k], *v));
+                        }
+                    }
+                }
+            } else {
+                if seed > i32::MIN + 1 && out.iter().all(|v| v.unwrap() < seed) {
+                    // Every move fell below the seeded bound: values are only upper bounds. Redo unseeded.
+                    no_seed = true;
+                    continue;
+                }
+                for (k, v) in out.iter().enumerate() {
+                    scores.push((root[k], v.unwrap()));
+                }
+            }
+        } else {
         let mut alpha = i32::MIN + 1;
         for &m in &root {
             let a = if p.root_full != 0 { i32::MIN + 1 } else { alpha - 1 };
@@ -595,6 +673,7 @@ fn choose_move_inner(ctx: &Ctx, st: &State, p: &Params, deadline: Instant) -> Se
             if v > alpha {
                 alpha = v;
             }
+        }
         }
         if s.aborted {
             // Interrupted: the first move (previous best) got an exact value at the new depth;

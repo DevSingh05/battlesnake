@@ -11,7 +11,7 @@ import asyncio, time, sys
 
 HOME = ("10.0.0.250", 7400)  # ARM machine, private address
 LOCAL = ("127.0.0.1", 7401)
-HOME_DEADLINE = 0.39
+HOME_DEADLINE = 0.47
 stats = {"home": 0, "local": 0, "fail": 0}
 
 
