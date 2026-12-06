@@ -1,1 +1,1 @@
-royale ROYALE_W_HEALTH=100 [screen]: -0.002 ±0.149 (480 games) -> rejected
+manual standard LEN_CAP=10: +0.033 ±0.174 (400 games)
