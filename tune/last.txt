@@ -1,1 +1,1 @@
-manual standard EAT_BONUS=60: +0.094 ±0.172 (400 games)
+manual standard W_LEN_RAW=20,LEN_SOFT_CAP=30: +0.085 ±0.162 (400 games)
