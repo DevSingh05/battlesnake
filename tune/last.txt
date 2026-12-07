@@ -1,1 +1,1 @@
-manual standard LEN_CAP=10,W_LEN_RAW=15,LEN_SOFT_CAP=30,EAT_BONUS=60: +0.155 ±0.167 (400 games)
+constrictor CON_W_OPP_AREA_SUM=6 [screen]: +0.005 ±0.094 (960 games) -> rejected
