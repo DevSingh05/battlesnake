@@ -1,1 +1,1 @@
-royale W_IN_HAZARD=120 [screen]: -0.027 ±0.152 (480 games) -> rejected
+duel DUEL_W_LEN=50 [screen]: +0.056 ±0.110 (320 games) -> needs more games
