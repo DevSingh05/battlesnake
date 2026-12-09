@@ -1,1 +1,1 @@
-duel DUEL_W_LEN=50 [screen]: +0.031 ±0.063 (960 games) -> rejected
+royale W_IN_HAZARD=250 [screen]: -0.077 ±0.147 (480 games) -> rejected
