@@ -26,3 +26,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 09 Dec 06:01 | duel | DUEL_W_LEN=50 | screen | 960 | +0.031 ±0.063 | rejected |
 | 09 Dec 21:23 | royale | W_IN_HAZARD=250 | screen | 480 | -0.077 ±0.147 | rejected |
 | 10 Dec 09:49 | constrictor | CON_W_OPP_AREA_SUM=1 | screen | 960 | +0.071 ±0.091 | needs more games |
+| 11 Dec 05:59 | constrictor | CON_W_OPP_AREA_SUM=1 | screen | 1920 | +0.065 ±0.066 | needs more games |

@@ -1,1 +1,1 @@
-constrictor CON_W_OPP_AREA_SUM=1 [screen]: +0.071 ±0.091 (960 games) -> needs more games
+constrictor CON_W_OPP_AREA_SUM=1 [screen]: +0.065 ±0.066 (1920 games) -> needs more games

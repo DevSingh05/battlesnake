@@ -30,11 +30,11 @@
   "key": "CON_W_OPP_AREA_SUM",
   "value": 1,
   "stage": "screen",
-  "rounds": 1,
-  "n": 960,
-  "sum": 67.92,
-  "v": 7621.2
+  "rounds": 2,
+  "n": 1920,
+  "sum": 125.39999999999998,
+  "v": 16148.5488
  },
- "seed": 676000,
- "cycle": 22
+ "seed": 684000,
+ "cycle": 23
 }
