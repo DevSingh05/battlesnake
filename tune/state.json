@@ -22,19 +22,11 @@
   "constrictor": [
    "CON_W_OPP_AREA=15",
    "CON_W_OPP_AREA=6",
-   "CON_W_OPP_AREA_SUM=6"
+   "CON_W_OPP_AREA_SUM=6",
+   "CON_W_OPP_AREA_SUM=1"
   ]
  },
- "pending": {
-  "mode": "constrictor",
-  "key": "CON_W_OPP_AREA_SUM",
-  "value": 1,
-  "stage": "screen",
-  "rounds": 2,
-  "n": 1920,
-  "sum": 125.39999999999998,
-  "v": 16148.5488
- },
- "seed": 684000,
- "cycle": 23
+ "pending": null,
+ "seed": 692000,
+ "cycle": 24
 }
