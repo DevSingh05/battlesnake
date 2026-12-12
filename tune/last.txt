@@ -1,1 +1,1 @@
-constrictor CON_W_OPP_AREA_SUM=1 [screen]: +0.043 ±0.053 (2880 games) -> rejected
+royale FOOD_HAZARD_COST=1 [screen]: +0.067 ±0.139 (480 games) -> needs more games
