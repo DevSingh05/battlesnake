@@ -1,1 +1,1 @@
-royale FOOD_HAZARD_COST=1 [screen]: +0.008 ±0.101 (960 games) -> rejected
+duel DUEL_EAT_BONUS=60 [screen]: -0.037 ±0.109 (320 games) -> rejected
