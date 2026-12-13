@@ -11,7 +11,8 @@
    "ROYALE_W_HEALTH=30",
    "ROYALE_W_HEALTH=100",
    "W_IN_HAZARD=120",
-   "W_IN_HAZARD=250"
+   "W_IN_HAZARD=250",
+   "FOOD_HAZARD_COST=1"
   ],
   "duel": [
    "DUEL_HUNGER_HEALTH=60",
@@ -26,16 +27,7 @@
    "CON_W_OPP_AREA_SUM=1"
   ]
  },
- "pending": {
-  "mode": "royale",
-  "key": "FOOD_HAZARD_COST",
-  "value": 1,
-  "stage": "screen",
-  "rounds": 1,
-  "n": 480,
-  "sum": 32.040000000000006,
-  "v": 4475.0772
- },
- "seed": 700000,
- "cycle": 25
+ "pending": null,
+ "seed": 708000,
+ "cycle": 26
 }

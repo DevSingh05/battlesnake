@@ -29,3 +29,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 11 Dec 05:59 | constrictor | CON_W_OPP_AREA_SUM=1 | screen | 1920 | +0.065 ±0.066 | needs more games |
 | 11 Dec 23:43 | constrictor | CON_W_OPP_AREA_SUM=1 | screen | 2880 | +0.043 ±0.053 | rejected |
 | 12 Dec 15:02 | royale | FOOD_HAZARD_COST=1 | screen | 480 | +0.067 ±0.139 | needs more games |
+| 13 Dec 06:08 | royale | FOOD_HAZARD_COST=1 | screen | 960 | +0.008 ±0.101 | rejected |

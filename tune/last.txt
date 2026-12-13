@@ -1,1 +1,1 @@
-royale FOOD_HAZARD_COST=1 [screen]: +0.067 ±0.139 (480 games) -> needs more games
+royale FOOD_HAZARD_COST=1 [screen]: +0.008 ±0.101 (960 games) -> rejected
