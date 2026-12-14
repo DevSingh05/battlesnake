@@ -31,3 +31,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 12 Dec 15:02 | royale | FOOD_HAZARD_COST=1 | screen | 480 | +0.067 ±0.139 | needs more games |
 | 13 Dec 06:08 | royale | FOOD_HAZARD_COST=1 | screen | 960 | +0.008 ±0.101 | rejected |
 | 13 Dec 21:58 | duel | DUEL_EAT_BONUS=60 | screen | 320 | -0.037 ±0.109 | rejected |
+| 14 Dec 14:31 | royale | W_HAZARD_AREA=8 | screen | 480 | -0.046 ±0.150 | rejected |

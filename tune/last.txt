@@ -1,1 +1,1 @@
-duel DUEL_EAT_BONUS=60 [screen]: -0.037 ±0.109 (320 games) -> rejected
+royale W_HAZARD_AREA=8 [screen]: -0.046 ±0.150 (480 games) -> rejected
