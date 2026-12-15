@@ -1,1 +1,1 @@
-royale W_HAZARD_AREA=8 [screen]: -0.046 ±0.150 (480 games) -> rejected
+constrictor CON_ROOT_CENTER=80 [screen]: -0.048 ±0.090 (960 games) -> rejected
