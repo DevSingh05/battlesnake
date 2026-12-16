@@ -35,11 +35,11 @@
   "key": "W_HAZARD_AREA",
   "value": 1,
   "stage": "screen",
-  "rounds": 1,
-  "n": 480,
-  "sum": 51.54,
-  "v": 4739.184
+  "rounds": 2,
+  "n": 960,
+  "sum": 45.96,
+  "v": 9833.518800000002
  },
- "seed": 740000,
- "cycle": 30
+ "seed": 748000,
+ "cycle": 31
 }
