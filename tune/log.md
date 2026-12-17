@@ -35,3 +35,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 15 Dec 12:06 | constrictor | CON_ROOT_CENTER=80 | screen | 960 | -0.048 ±0.090 | rejected |
 | 16 Dec 06:08 | royale | W_HAZARD_AREA=1 | screen | 480 | +0.107 ±0.143 | needs more games |
 | 16 Dec 17:30 | royale | W_HAZARD_AREA=1 | screen | 960 | +0.048 ±0.103 | needs more games |
+| 17 Dec 00:24 | royale | W_HAZARD_AREA=1 | screen | 1440 | +0.066 ±0.085 | rejected |

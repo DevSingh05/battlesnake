@@ -1,1 +1,1 @@
-royale W_HAZARD_AREA=1 [screen]: +0.048 ±0.103 (960 games) -> needs more games
+royale W_HAZARD_AREA=1 [screen]: +0.066 ±0.085 (1440 games) -> rejected
