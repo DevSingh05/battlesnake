@@ -36,12 +36,12 @@
   "key": "DUEL_EAT_BONUS",
   "value": 0,
   "stage": "confirm",
-  "rounds": 0,
-  "n": 0,
-  "sum": 0.0,
-  "v": 0.0,
+  "rounds": 1,
+  "n": 320,
+  "sum": 19.0,
+  "v": 1210.7808,
   "screen": "+0.144 \u00b10.109"
  },
- "seed": 764000,
- "cycle": 33
+ "seed": 772000,
+ "cycle": 34
 }

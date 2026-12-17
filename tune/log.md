@@ -37,3 +37,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 16 Dec 17:30 | royale | W_HAZARD_AREA=1 | screen | 960 | +0.048 ±0.103 | needs more games |
 | 17 Dec 00:24 | royale | W_HAZARD_AREA=1 | screen | 1440 | +0.066 ±0.085 | rejected |
 | 17 Dec 06:15 | duel | DUEL_EAT_BONUS=0 | screen | 320 | +0.144 ±0.109 | passed screen |
+| 17 Dec 13:26 | duel | DUEL_EAT_BONUS=0 | confirm | 320 | +0.059 ±0.109 | needs more games |

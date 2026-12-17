@@ -1,1 +1,1 @@
-duel DUEL_EAT_BONUS=0 [screen]: +0.144 ±0.109 (320 games) -> passed screen
+duel DUEL_EAT_BONUS=0 [confirm]: +0.059 ±0.109 (320 games) -> needs more games
