@@ -21,7 +21,8 @@
    "DUEL_HUNGER_HEALTH=25",
    "DUEL_W_LEN=120",
    "DUEL_W_LEN=50",
-   "DUEL_EAT_BONUS=60"
+   "DUEL_EAT_BONUS=60",
+   "DUEL_EAT_BONUS=0"
   ],
   "constrictor": [
    "CON_W_OPP_AREA=15",
@@ -31,17 +32,7 @@
    "CON_ROOT_CENTER=80"
   ]
  },
- "pending": {
-  "mode": "duel",
-  "key": "DUEL_EAT_BONUS",
-  "value": 0,
-  "stage": "confirm",
-  "rounds": 1,
-  "n": 320,
-  "sum": 19.0,
-  "v": 1210.7808,
-  "screen": "+0.144 \u00b10.109"
- },
- "seed": 772000,
- "cycle": 34
+ "pending": null,
+ "seed": 780000,
+ "cycle": 35
 }
