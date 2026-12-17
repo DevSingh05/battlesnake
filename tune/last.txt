@@ -1,1 +1,1 @@
-royale W_HAZARD_AREA=1 [screen]: +0.066 ±0.085 (1440 games) -> rejected
+duel DUEL_EAT_BONUS=0 [screen]: +0.144 ±0.109 (320 games) -> passed screen
