@@ -1,1 +1,1 @@
-royale ROYALE_HUNGER_HEALTH=65 [screen]: -0.016 ±0.146 (480 games) -> rejected
+constrictor CON_ROOT_CENTER=20 [screen]: -0.026 ±0.094 (960 games) -> rejected
