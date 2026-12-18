@@ -1,1 +1,1 @@
-duel DUEL_EAT_BONUS=0 [confirm]: +0.030 ±0.078 (640 games) -> rejected
+royale ROYALE_HUNGER_HEALTH=65 [screen]: -0.016 ±0.146 (480 games) -> rejected

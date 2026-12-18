@@ -39,3 +39,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 17 Dec 06:15 | duel | DUEL_EAT_BONUS=0 | screen | 320 | +0.144 ±0.109 | passed screen |
 | 17 Dec 13:26 | duel | DUEL_EAT_BONUS=0 | confirm | 320 | +0.059 ±0.109 | needs more games |
 | 17 Dec 19:54 | duel | DUEL_EAT_BONUS=0 | confirm | 640 | +0.030 ±0.078 | rejected |
+| 18 Dec 00:51 | royale | ROYALE_HUNGER_HEALTH=65 | screen | 480 | -0.016 ±0.146 | rejected |
