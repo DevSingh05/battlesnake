@@ -24,7 +24,8 @@
    "DUEL_W_LEN=120",
    "DUEL_W_LEN=50",
    "DUEL_EAT_BONUS=60",
-   "DUEL_EAT_BONUS=0"
+   "DUEL_EAT_BONUS=0",
+   "DUEL_W_OPP_AREA=5"
   ],
   "constrictor": [
    "CON_W_OPP_AREA=15",
@@ -35,16 +36,7 @@
    "CON_ROOT_CENTER=20"
   ]
  },
- "pending": {
-  "mode": "duel",
-  "key": "DUEL_W_OPP_AREA",
-  "value": 5,
-  "stage": "screen",
-  "rounds": 1,
-  "n": 320,
-  "sum": 20.0,
-  "v": 1209.7328
- },
- "seed": 812000,
- "cycle": 39
+ "pending": null,
+ "seed": 820000,
+ "cycle": 40
 }
