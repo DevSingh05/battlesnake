@@ -16,7 +16,8 @@
    "W_HAZARD_AREA=8",
    "W_HAZARD_AREA=1",
    "ROYALE_HUNGER_HEALTH=65",
-   "ROYALE_HUNGER_HEALTH=85"
+   "ROYALE_HUNGER_HEALTH=85",
+   "ROYALE_EAT_BONUS=60"
   ],
   "duel": [
    "DUEL_HUNGER_HEALTH=60",
@@ -36,16 +37,7 @@
    "CON_ROOT_CENTER=20"
   ]
  },
- "pending": {
-  "mode": "royale",
-  "key": "ROYALE_EAT_BONUS",
-  "value": 60,
-  "stage": "screen",
-  "rounds": 1,
-  "n": 480,
-  "sum": 40.02,
-  "v": 4833.4752
- },
- "seed": 828000,
- "cycle": 41
+ "pending": null,
+ "seed": 836000,
+ "cycle": 42
 }
