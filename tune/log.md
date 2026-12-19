@@ -44,3 +44,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 18 Dec 17:54 | royale | ROYALE_HUNGER_HEALTH=85 | screen | 480 | -0.020 ±0.151 | rejected |
 | 18 Dec 22:14 | duel | DUEL_W_OPP_AREA=5 | screen | 320 | +0.062 ±0.109 | needs more games |
 | 19 Dec 05:30 | duel | DUEL_W_OPP_AREA=5 | screen | 640 | +0.009 ±0.077 | rejected |
+| 19 Dec 12:33 | royale | ROYALE_EAT_BONUS=60 | screen | 480 | +0.083 ±0.145 | needs more games |

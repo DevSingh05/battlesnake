@@ -1,1 +1,1 @@
-duel DUEL_W_OPP_AREA=5 [screen]: +0.009 ±0.077 (640 games) -> rejected
+royale ROYALE_EAT_BONUS=60 [screen]: +0.083 ±0.145 (480 games) -> needs more games
