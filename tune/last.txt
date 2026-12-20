@@ -1,1 +1,1 @@
-constrictor W_CON_CENTER=3 [screen]: -0.006 ±0.095 (960 games) -> rejected
+royale ROYALE_EAT_BONUS=0 [screen]: -0.109 ±0.147 (480 games) -> rejected
