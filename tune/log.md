@@ -49,3 +49,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 19 Dec 23:56 | constrictor | W_CON_CENTER=3 | screen | 960 | -0.006 ±0.095 | rejected |
 | 20 Dec 05:22 | royale | ROYALE_EAT_BONUS=0 | screen | 480 | -0.109 ±0.147 | rejected |
 | 20 Dec 12:38 | duel | DUEL_W_OPP_AREA=10 | screen | 320 | +0.037 ±0.110 | needs more games |
+| 20 Dec 19:30 | duel | DUEL_W_OPP_AREA=10 | screen | 640 | +0.003 ±0.078 | rejected |

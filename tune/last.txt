@@ -1,1 +1,1 @@
-duel DUEL_W_OPP_AREA=10 [screen]: +0.037 ±0.110 (320 games) -> needs more games
+duel DUEL_W_OPP_AREA=10 [screen]: +0.003 ±0.078 (640 games) -> rejected
