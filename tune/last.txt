@@ -1,1 +1,1 @@
-royale W_RING_AREA=5 [screen]: -0.009 ±0.151 (480 games) -> rejected
+constrictor W_CON_CENTER=8 [screen]: +0.041 ±0.091 (960 games) -> needs more games
