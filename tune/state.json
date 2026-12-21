@@ -38,19 +38,11 @@
    "CON_W_OPP_AREA_SUM=1",
    "CON_ROOT_CENTER=80",
    "CON_ROOT_CENTER=20",
-   "W_CON_CENTER=3"
+   "W_CON_CENTER=3",
+   "W_CON_CENTER=8"
   ]
  },
- "pending": {
-  "mode": "constrictor",
-  "key": "W_CON_CENTER",
-  "value": 8,
-  "stage": "screen",
-  "rounds": 1,
-  "n": 960,
-  "sum": 39.839999999999996,
-  "v": 7682.688
- },
- "seed": 884000,
- "cycle": 48
+ "pending": null,
+ "seed": 892000,
+ "cycle": 49
 }

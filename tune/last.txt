@@ -1,1 +1,1 @@
-constrictor W_CON_CENTER=8 [screen]: +0.041 ±0.091 (960 games) -> needs more games
+constrictor W_CON_CENTER=8 [screen]: -0.006 ±0.065 (1920 games) -> rejected
