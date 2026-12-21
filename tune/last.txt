@@ -1,1 +1,1 @@
-duel DUEL_W_OPP_AREA=10 [screen]: +0.003 ±0.078 (640 games) -> rejected
+royale W_RING_AREA=5 [screen]: -0.009 ±0.151 (480 games) -> rejected
