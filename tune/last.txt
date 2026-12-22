@@ -1,1 +1,1 @@
-royale W_RING_HEAD=50 [screen]: -0.196 ±0.150 (480 games) -> rejected
+duel DUEL_LEN_CAP=14 [screen]: +0.087 ±0.110 (320 games) -> needs more games
