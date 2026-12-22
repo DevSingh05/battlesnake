@@ -1,1 +1,1 @@
-constrictor W_CON_CENTER=8 [screen]: -0.006 ±0.065 (1920 games) -> rejected
+royale W_RING_HEAD=50 [screen]: -0.196 ±0.150 (480 games) -> rejected
