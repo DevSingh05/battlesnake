@@ -1,1 +1,1 @@
-duel DUEL_LEN_CAP=14 [screen]: +0.087 ±0.110 (320 games) -> needs more games
+duel DUEL_LEN_CAP=14 [screen]: +0.066 ±0.078 (640 games) -> needs more games

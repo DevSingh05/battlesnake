@@ -55,3 +55,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 21 Dec 21:10 | constrictor | W_CON_CENTER=8 | screen | 1920 | -0.006 ±0.065 | rejected |
 | 22 Dec 02:51 | royale | W_RING_HEAD=50 | screen | 480 | -0.196 ±0.150 | rejected |
 | 22 Dec 10:31 | duel | DUEL_LEN_CAP=14 | screen | 320 | +0.087 ±0.110 | needs more games |
+| 22 Dec 19:32 | duel | DUEL_LEN_CAP=14 | screen | 640 | +0.066 ±0.078 | needs more games |
