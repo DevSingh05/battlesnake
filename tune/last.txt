@@ -1,1 +1,1 @@
-duel DUEL_LEN_CAP=14 [screen]: +0.043 ±0.063 (960 games) -> rejected
+royale ROYALE_W_HEALTH=84 [screen]: -0.025 ±0.148 (480 games) -> rejected

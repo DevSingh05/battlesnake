@@ -57,3 +57,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 22 Dec 10:31 | duel | DUEL_LEN_CAP=14 | screen | 320 | +0.087 ±0.110 | needs more games |
 | 22 Dec 19:32 | duel | DUEL_LEN_CAP=14 | screen | 640 | +0.066 ±0.078 | needs more games |
 | 23 Dec 01:35 | duel | DUEL_LEN_CAP=14 | screen | 960 | +0.043 ±0.063 | rejected |
+| 23 Dec 10:27 | royale | ROYALE_W_HEALTH=84 | screen | 480 | -0.025 ±0.148 | rejected |
