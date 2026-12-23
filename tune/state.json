@@ -30,7 +30,8 @@
    "DUEL_EAT_BONUS=60",
    "DUEL_EAT_BONUS=0",
    "DUEL_W_OPP_AREA=5",
-   "DUEL_W_OPP_AREA=10"
+   "DUEL_W_OPP_AREA=10",
+   "DUEL_LEN_CAP=14"
   ],
   "constrictor": [
    "CON_W_OPP_AREA=15",
@@ -43,16 +44,7 @@
    "W_CON_CENTER=8"
   ]
  },
- "pending": {
-  "mode": "duel",
-  "key": "DUEL_LEN_CAP",
-  "value": 14,
-  "stage": "screen",
-  "rounds": 2,
-  "n": 640,
-  "sum": 42.0,
-  "v": 2463.5600000000004
- },
- "seed": 916000,
- "cycle": 52
+ "pending": null,
+ "seed": 924000,
+ "cycle": 53
 }
