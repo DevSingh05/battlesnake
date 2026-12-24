@@ -1,1 +1,1 @@
-constrictor CON_REACH_CAP=20 [screen]: -0.025 ±0.092 (960 games) -> rejected
+royale ROYALE_W_HEALTH=42 [screen]: +0.034 ±0.147 (480 games) -> rejected
