@@ -62,3 +62,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 24 Dec 01:40 | royale | ROYALE_W_HEALTH=42 | screen | 480 | +0.034 ±0.147 | rejected |
 | 24 Dec 10:41 | duel | DUEL_LEN_CAP=7 | screen | 320 | -0.031 ±0.110 | rejected |
 | 24 Dec 19:00 | royale | W_IN_HAZARD=56 | screen | 480 | -0.098 ±0.145 | rejected |
+| 25 Dec 01:27 | constrictor | CON_W_OPP_AREA=14 | screen | 960 | +0.014 ±0.090 | rejected |
