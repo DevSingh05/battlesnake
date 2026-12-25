@@ -1,1 +1,1 @@
-royale W_IN_HAZARD=28 [screen]: +0.105 ±0.147 (480 games) -> needs more games
+royale W_IN_HAZARD=28 [screen]: +0.081 ±0.103 (960 games) -> needs more games
