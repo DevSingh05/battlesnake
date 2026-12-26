@@ -23,7 +23,8 @@
    "W_RING_HEAD=50",
    "ROYALE_W_HEALTH=84",
    "ROYALE_W_HEALTH=42",
-   "W_IN_HAZARD=56"
+   "W_IN_HAZARD=56",
+   "W_IN_HAZARD=28"
   ],
   "duel": [
    "DUEL_HUNGER_HEALTH=60",
@@ -50,16 +51,7 @@
    "CON_W_OPP_AREA=14"
   ]
  },
- "pending": {
-  "mode": "royale",
-  "key": "W_IN_HAZARD",
-  "value": 28,
-  "stage": "screen",
-  "rounds": 2,
-  "n": 960,
-  "sum": 78.06,
-  "v": 9696.790799999999
- },
- "seed": 988000,
- "cycle": 61
+ "pending": null,
+ "seed": 996000,
+ "cycle": 62
 }

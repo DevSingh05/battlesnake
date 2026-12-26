@@ -1,1 +1,1 @@
-royale W_IN_HAZARD=28 [screen]: +0.081 ±0.103 (960 games) -> needs more games
+royale W_IN_HAZARD=28 [screen]: +0.054 ±0.085 (1440 games) -> rejected
