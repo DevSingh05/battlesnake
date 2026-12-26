@@ -1,1 +1,1 @@
-duel DUEL_HUNGER_HEALTH=56 [screen]: +0.053 ±0.110 (320 games) -> needs more games
+duel DUEL_HUNGER_HEALTH=56 [screen]: -0.042 ±0.077 (640 games) -> rejected

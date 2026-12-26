@@ -67,3 +67,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 25 Dec 18:55 | royale | W_IN_HAZARD=28 | screen | 960 | +0.081 ±0.103 | needs more games |
 | 26 Dec 01:24 | royale | W_IN_HAZARD=28 | screen | 1440 | +0.054 ±0.085 | rejected |
 | 26 Dec 10:20 | duel | DUEL_HUNGER_HEALTH=56 | screen | 320 | +0.053 ±0.110 | needs more games |
+| 26 Dec 17:50 | duel | DUEL_HUNGER_HEALTH=56 | screen | 640 | -0.042 ±0.077 | rejected |
