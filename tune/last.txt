@@ -1,1 +1,1 @@
-royale W_IN_HAZARD=28 [screen]: +0.054 ±0.085 (1440 games) -> rejected
+duel DUEL_HUNGER_HEALTH=56 [screen]: +0.053 ±0.110 (320 games) -> needs more games
