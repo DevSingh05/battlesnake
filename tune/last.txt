@@ -1,1 +1,1 @@
-constrictor CON_W_OPP_AREA=7 [screen]: -0.084 ±0.091 (960 games) -> rejected
+royale W_HAZARD_AREA=2 [screen]: -0.129 ±0.155 (480 games) -> rejected
