@@ -1,1 +1,1 @@
-duel DUEL_HUNGER_HEALTH=28 [screen]: +0.031 ±0.110 (320 games) -> needs more games
+duel DUEL_HUNGER_HEALTH=28 [screen]: +0.025 ±0.078 (640 games) -> needs more games

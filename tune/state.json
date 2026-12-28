@@ -60,11 +60,11 @@
   "key": "DUEL_HUNGER_HEALTH",
   "value": 28,
   "stage": "screen",
-  "rounds": 1,
-  "n": 320,
-  "sum": 10.0,
-  "v": 1238.1408
+  "rounds": 2,
+  "n": 640,
+  "sum": 16.0,
+  "v": 2464.7455999999997
  },
- "seed": 1044000,
- "cycle": 68
+ "seed": 1052000,
+ "cycle": 69
 }
