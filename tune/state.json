@@ -39,7 +39,8 @@
    "DUEL_W_OPP_AREA=10",
    "DUEL_LEN_CAP=14",
    "DUEL_LEN_CAP=7",
-   "DUEL_HUNGER_HEALTH=56"
+   "DUEL_HUNGER_HEALTH=56",
+   "DUEL_HUNGER_HEALTH=28"
   ],
   "constrictor": [
    "CON_W_OPP_AREA=15",
@@ -55,16 +56,7 @@
    "CON_W_OPP_AREA=7"
   ]
  },
- "pending": {
-  "mode": "duel",
-  "key": "DUEL_HUNGER_HEALTH",
-  "value": 28,
-  "stage": "screen",
-  "rounds": 2,
-  "n": 640,
-  "sum": 16.0,
-  "v": 2464.7455999999997
- },
- "seed": 1052000,
- "cycle": 69
+ "pending": null,
+ "seed": 1060000,
+ "cycle": 70
 }
