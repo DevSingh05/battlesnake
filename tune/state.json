@@ -54,20 +54,11 @@
    "W_CON_CENTER=8",
    "CON_REACH_CAP=20",
    "CON_W_OPP_AREA=14",
-   "CON_W_OPP_AREA=7"
+   "CON_W_OPP_AREA=7",
+   "CON_W_OPP_AREA_SUM=4"
   ]
  },
- "pending": {
-  "mode": "constrictor",
-  "key": "CON_W_OPP_AREA_SUM",
-  "value": 4,
-  "stage": "confirm",
-  "rounds": 0,
-  "n": 0,
-  "sum": 0.0,
-  "v": 0.0,
-  "screen": "+0.100 \u00b10.093"
- },
- "seed": 1076000,
- "cycle": 72
+ "pending": null,
+ "seed": 1084000,
+ "cycle": 73
 }
