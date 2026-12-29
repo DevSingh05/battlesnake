@@ -1,1 +1,1 @@
-royale ROYALE_HUNGER_HEALTH=56 [screen]: -0.122 ±0.151 (480 games) -> rejected
+constrictor CON_W_OPP_AREA_SUM=4 [screen]: +0.100 ±0.093 (960 games) -> passed screen
