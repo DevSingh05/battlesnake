@@ -1,1 +1,1 @@
-constrictor CON_W_OPP_AREA_SUM=4 [confirm]: -0.006 ±0.094 (960 games) -> rejected
+royale ROYALE_HUNGER_HEALTH=28 [screen]: +0.009 ±0.149 (480 games) -> rejected
