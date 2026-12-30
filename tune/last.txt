@@ -1,1 +1,1 @@
-royale ROYALE_EAT_BONUS=42 [screen]: -0.156 ±0.148 (480 games) -> rejected
+constrictor CON_W_OPP_AREA_SUM=2 [screen]: +0.003 ±0.094 (960 games) -> rejected
