@@ -1,1 +1,1 @@
-royale ROYALE_EAT_BONUS=21 [screen]: +0.040 ±0.149 (480 games) -> needs more games
+royale ROYALE_EAT_BONUS=21 [screen]: -0.059 ±0.107 (960 games) -> rejected

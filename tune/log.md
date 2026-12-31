@@ -82,3 +82,4 @@ Paired placement difference, candidate vs current settings (>0 = candidate bette
 | 30 Dec 17:14 | royale | ROYALE_EAT_BONUS=42 | screen | 480 | -0.156 ±0.148 | rejected |
 | 30 Dec 23:44 | constrictor | CON_W_OPP_AREA_SUM=2 | screen | 960 | +0.003 ±0.094 | rejected |
 | 31 Dec 06:47 | royale | ROYALE_EAT_BONUS=21 | screen | 480 | +0.040 ±0.149 | needs more games |
+| 31 Dec 17:26 | royale | ROYALE_EAT_BONUS=21 | screen | 960 | -0.059 ±0.107 | rejected |
