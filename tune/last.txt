@@ -1,1 +1,1 @@
-royale ROYALE_EAT_BONUS=21 [screen]: -0.059 ±0.107 (960 games) -> rejected
+duel DUEL_W_LEN=56 [screen]: +0.119 ±0.109 (320 games) -> passed screen
