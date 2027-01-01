@@ -1,1 +1,1 @@
-duel DUEL_W_LEN=56 [confirm]: +0.013 ±0.111 (320 games) -> needs more games
+duel DUEL_W_LEN=56 [confirm]: +0.069 ±0.078 (640 games) -> PROMOTED
