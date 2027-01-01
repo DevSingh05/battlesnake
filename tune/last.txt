@@ -1,1 +1,1 @@
-duel DUEL_W_LEN=56 [screen]: +0.119 ±0.109 (320 games) -> passed screen
+duel DUEL_W_LEN=56 [confirm]: +0.013 ±0.111 (320 games) -> needs more games

@@ -68,12 +68,12 @@
   "key": "DUEL_W_LEN",
   "value": 56,
   "stage": "confirm",
-  "rounds": 0,
-  "n": 0,
-  "sum": 0.0,
-  "v": 0.0,
+  "rounds": 1,
+  "n": 320,
+  "sum": 4.0,
+  "v": 1253.0256,
   "screen": "+0.119 \u00b10.109"
  },
- "seed": 1140000,
- "cycle": 80
+ "seed": 1148000,
+ "cycle": 81
 }
