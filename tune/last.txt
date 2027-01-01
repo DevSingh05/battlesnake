@@ -1,1 +1,1 @@
-duel DUEL_W_LEN=56 [confirm]: +0.069 ±0.078 (640 games) -> PROMOTED
+constrictor CON_ROOT_CENTER=56 [screen]: -0.017 ±0.092 (960 games) -> rejected
