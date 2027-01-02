@@ -1,1 +1,1 @@
-constrictor CON_ROOT_CENTER=56 [screen]: -0.017 ±0.092 (960 games) -> rejected
+duel DUEL_HUNGER_HEALTH=60 [screen]: -0.037 ±0.109 (320 games) -> rejected
